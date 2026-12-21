@@ -6,19 +6,22 @@
 // page path with the app (src/app/server/app.py), so a reload or a shared link opens that screen,
 // and anything a person would link to (sort, tab, page) lives in the URL's search.
 import type { RouteObject } from 'react-router'
-import { GreetingsScreen } from './screens/GreetingsScreen'
+import { DrawScreen } from './screens/DrawScreen'
 import { Layout } from './screens/Layout'
-import { LogScreen } from './screens/LogScreen'
 import { NotFoundScreen } from './screens/NotFoundScreen'
+import { PicturesScreen } from './screens/PicturesScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { SystemScreen } from './screens/SystemScreen'
+import { WorksheetScreen } from './screens/WorksheetScreen'
 
 export const routes: RouteObject[] = [
+  // The sheet has the whole window, so it is outside the app frame.
+  { path: '/', element: <DrawScreen /> },
   {
     element: <Layout />,
     children: [
-      { index: true, element: <GreetingsScreen /> },
-      { path: 'log', element: <LogScreen /> },
+      { path: 'pictures', element: <PicturesScreen /> },
+      { path: 'worksheet', element: <WorksheetScreen /> },
       { path: 'system', element: <SystemScreen /> },
       { path: 'settings', element: <SettingsScreen /> },
       { path: '*', element: <NotFoundScreen /> },

@@ -1,16 +1,15 @@
 """Command line. From strata-python: `doctor` (versions and imports), `set` (a setting), `serve` (the web server) and
-`openapi` (the schema file the web app's types are generated from). The app's own: `hello` prints or keeps a greeting,
-`messages` lists or clears the kept ones."""
+`openapi` (the schema file the web app's types are generated from). The app's own: `pictures` lists the gallery,
+`answers` marks the kept worksheet answers again with today's tolerances, or exports them."""
 
 import argparse
 import json
-import sys
 from collections.abc import Sequence
 from typing import TYPE_CHECKING
 
 from strata_python import cli as shared
 
-from app import __version__, db, greet, settings
+from app import __version__, db, pictures, settings, worksheets
 
 if TYPE_CHECKING:
     from fastapi import FastAPI
@@ -28,32 +27,35 @@ def create_app() -> "FastAPI":
     return create()
 
 
-def cmd_hello(args: argparse.Namespace) -> int:
-    try:
-        if args.save:
-            with db.session() as s:
-                rec = greet.send(s, args.name, args.greeting).model_dump(mode="json")
-        else:
-            rec = greet.format_greeting(args.name, args.greeting).model_dump(mode="json")
-    except greet.GreetingError as e:
-        sys.exit(str(e))
-    print(json.dumps(rec) if args.json else rec["message"])
+def cmd_pictures(args: argparse.Namespace) -> int:
+    with db.session() as s:
+        items = pictures.everything(s)
+    if args.json:
+        print(json.dumps([m.model_dump(mode="json", exclude={"thumbnail"}) for m in items], indent=1))
+    elif not items:
+        print("  (no pictures kept yet: draw one and press Keep)")
+    for m in [] if args.json else items:
+        print(f"  #{m.id:<4} {m.updated.isoformat()}")
     return 0
 
 
-def cmd_messages(args: argparse.Namespace) -> int:
+def cmd_answers(args: argparse.Namespace) -> int:
     with db.session() as s:
-        if args.clear:
-            n = greet.clear(s).cleared
-            print(json.dumps({"cleared": n}) if args.json else f"cleared {n} greeting(s)")
-            return 0
-        items = greet.everything(s)
+        kept = worksheets.answers(s)
     if args.json:
-        print(json.dumps([m.model_dump(mode="json") for m in items], indent=1))
-    elif not items:
-        print("  (no greetings kept yet: ./app hello World --save)")
-    for m in [] if args.json else items:
-        print(f"  #{m.id:<4} {m.message:30} ({m.created.isoformat()})")
+        # The whole record, strokes and timings: what tolerances are tested against. It is a child's drawing, so it
+        # stays off the repo.
+        print(json.dumps([a.model_dump(mode="json", exclude_none=True) for a in kept]))
+        return 0
+    if not kept:
+        print("  (no worksheet answers kept yet)")
+    for a in kept:
+        then = {r.part: r.correct for r in a.then}
+        marks = "  ".join(
+            f"{r.part} {'right' if r.correct else r.reason}{'' if then.get(r.part) == r.correct else ' (changed)'}"
+            for r in a.now
+        )
+        print(f"  #{a.id:<4} {a.worksheet:10} {marks}")
     return 0
 
 
@@ -61,16 +63,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     p = argparse.ArgumentParser(prog="app")
     sub = p.add_subparsers(dest="cmd", required=True)
     shared.add_doctor(sub, "app", __version__, ("fastapi", "uvicorn", "pydantic", "sqlalchemy", "strata_python"))
-    h = sub.add_parser("hello", help="print a greeting (and optionally keep it)")
-    h.add_argument("name", nargs="?", default="World")
-    h.add_argument("--greeting", help="override the default greeting word")
-    h.add_argument("--save", action="store_true", help="keep the greeting in the database")
-    h.add_argument("--json", action="store_true")
-    h.set_defaults(fn=cmd_hello)
-    m = sub.add_parser("messages", help="list or clear the kept greetings")
-    m.add_argument("--clear", action="store_true")
-    m.add_argument("--json", action="store_true")
-    m.set_defaults(fn=cmd_messages)
+    pics = sub.add_parser("pictures", help="list the kept pictures")
+    pics.add_argument("--json", action="store_true")
+    pics.set_defaults(fn=cmd_pictures)
+    ans = sub.add_parser("answers", help="mark the kept worksheet answers again, or export them with their strokes")
+    ans.add_argument("--json", action="store_true")
+    ans.set_defaults(fn=cmd_answers)
     shared.add_set(sub, settings.SETTINGS)
     shared.add_serve(sub, run_server, default_port=8360)
     shared.add_openapi(sub, create_app)

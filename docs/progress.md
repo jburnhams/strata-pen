@@ -1,5 +1,11 @@
 # Progress log
 
+## 2026-12-21: the template becomes a drawing app
+
+- Measured in headless Chromium with a simulated pen: from a pointer event's timestamp to the app's handlers having run was 4 to 5 ms at the median and 16 ms at the 95th percentile, and the same with 500 lines already on the sheet. This does not include the screen's own delay, and no real tablet or phone has been tried.
+- Own worksheet scene ("picnic") rather than a published one, for copyright.
+- Kept answers carry every stroke with times, plus the log of changes, so playback and re-marking need nothing else.
+
 ## 2026-11-23: strata-python 0.2.7, the last hand-written types go
 
 - The two gaps noted below were fixed in strata-python (#45, #46) and released as 0.2.7. `Page` and the other shared responses now list defaulted fields as required, so the Log screen's `?? null` went; `add_system` reads the `extra` callable's return annotation and names the merged model `PythonAppTemplateSystemInfo`, so `SystemStatus` comes from the schema. Mock pages now send `total: null`, as the server does, because the type requires it.

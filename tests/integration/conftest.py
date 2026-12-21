@@ -14,7 +14,7 @@ Cli = Callable[..., CliResult]
 
 @pytest.fixture
 def cli() -> Cli:
-    """`cli("hello", "World", "--json")` -> CliResult(stdout, stderr, code); AssertionError on a non-zero exit unless `check=False`."""
+    """`cli("pictures", "--json")` -> CliResult(stdout, stderr, code); AssertionError on a non-zero exit unless `check=False`."""
     from app import cli as app_cli
 
     return lambda *args, check=True: run_cli(app_cli.main, *args, check=check)

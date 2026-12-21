@@ -4,22 +4,24 @@
 // fetch, query and DataView code runs in all three and nothing is a module mock.
 //
 // The named handlers below each replace one route to put a test, story or screenshot into another
-// state: `server.use(messagesError)` in a test, `msw.use(messagesError)` in a story's beforeEach,
-// `states: { error: [messagesError] }` in the visual config.
+// state: `server.use(picturesError)` in a test, `msw.use(picturesError)` in a story's beforeEach,
+// `states: { error: [picturesError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
-import type { Sent, SentPage, Settings } from '../api'
-import { defaultSettings, initialMessages, longLog, systemNearlyFull as nearlyFull, systemStatus } from './fixtures'
+import type { PictureOut, Settings } from '../api'
+import { defaultSettings, pictures, systemNearlyFull as nearlyFull, systemStatus, worksheet } from './fixtures'
 
-/** What the mock server holds. Writes change it, so a test can add a greeting and see it listed. */
+/** What the mock server holds. Writes change it, so a test can keep a picture and see it listed. */
 export const mock = {
   settings: { ...defaultSettings } as Settings,
-  messages: [...initialMessages] as Sent[],
+  pictures: [...pictures] as PictureOut[],
+  answers: [] as unknown[],
 }
 
 /** Back to the healthy state: call between tests and stories. */
 export function resetMock() {
   mock.settings = { ...defaultSettings }
-  mock.messages = [...initialMessages]
+  mock.pictures = [...pictures]
+  mock.answers = []
 }
 
 // Matched as paths, so they answer whatever origin and base the app runs under.
@@ -30,74 +32,72 @@ export const paths = {
   health: '/api/health',
   system: '/api/system',
   settings: '/api/settings',
-  messages: '/api/messages',
-  messagesPage: '/api/messages/page',
-  message: '/api/messages/:id',
+  pictures: '/api/pictures',
+  picture: '/api/pictures/:id',
+  worksheets: '/api/worksheets',
+  answers: '/api/worksheets/:id/answers',
 } as const
 
-/** Serves `GET /api/messages/page?after=<id>&limit=<n>` from a list, as greet.page does: a Page with the server's own `next` cursor. */
-export function messagePage(url: string, list: Sent[]): SentPage {
-  const params = new URL(url).searchParams
-  const after = params.get('after')
-  const limit = Number(params.get('limit') ?? 20)
-  const rest = after === null ? list : list.filter(m => m.id < Number(after))
-  const items = rest.slice(0, limit)
-  return { items, next: rest.length > limit ? String(items[items.length - 1].id) : null, total: null }
-}
+const summary = ({ id, thumbnail, updated }: PictureOut) => ({ id, thumbnail, updated })
+const missing = (id: unknown) => HttpResponse.json({ detail: `There is no picture ${String(id)}.` }, { status: 404 })
 
-const refused = (detail: string, status = 400) => HttpResponse.json({ detail }, { status })
+async function keep(request: Request, id: number) {
+  const body = (await request.json()) as Pick<PictureOut, 'drawing' | 'thumbnail'>
+  const picture = { ...body, id, updated: '2026-11-09T09:30:00Z' }
+  mock.pictures = [picture, ...mock.pictures.filter(p => p.id !== id)]
+  return HttpResponse.json(summary(picture))
+}
 
 export const handlers = [
   http.get(at(paths.health), () => HttpResponse.json({ ok: true, version: systemStatus.version, commit: systemStatus.commit })),
-  http.get(at(paths.system), () => HttpResponse.json({ ...systemStatus, greetings: mock.messages.length })),
+  http.get(at(paths.system), () => HttpResponse.json({ ...systemStatus, pictures: mock.pictures.length })),
   http.get(at(paths.settings), () => HttpResponse.json(mock.settings)),
   http.put(at(paths.settings), async ({ request }) => {
-    const body = (await request.json()) as Partial<Settings>
-    if (body.style !== undefined && !['excited', 'calm'].includes(body.style)) return refused('style: must be one of excited, calm')
-    mock.settings = { ...mock.settings, ...body }
+    mock.settings = { ...mock.settings, ...((await request.json()) as Partial<Settings>) }
     return HttpResponse.json(mock.settings)
   }),
-  http.get(at(paths.messages), () => HttpResponse.json(mock.messages)),
-  http.get(at(paths.messagesPage), ({ request }) => HttpResponse.json(messagePage(request.url, mock.messages))),
-  http.post(at(paths.messages), async ({ request }) => {
-    const b = (await request.json()) as { name?: string; greeting?: string | null }
-    const name = (b.name ?? '').trim() || 'World'
-    const greeting = (b.greeting ?? '').trim() || mock.settings.greeting
-    if (name.length > 120) return refused(`Use at most 120 characters for the name; this is ${name.length}.`)
-    const id = Math.max(0, ...mock.messages.map(m => m.id)) + 1
-    const ending = mock.settings.style === 'calm' ? '.' : '!'
-    const entry: Sent = { id, name, greeting, message: `${greeting}, ${name}${ending}`, created: '2026-11-09T09:30:00Z' }
-    mock.messages = [entry, ...mock.messages]
-    return HttpResponse.json(entry)
+  http.get(at(paths.pictures), () => HttpResponse.json(mock.pictures.map(summary))),
+  http.post(at(paths.pictures), ({ request }) => keep(request, Math.max(0, ...mock.pictures.map(p => p.id)) + 1)),
+  http.get(at(paths.picture), ({ params }) => {
+    const found = mock.pictures.find(p => p.id === Number(params.id))
+    return found ? HttpResponse.json(found) : missing(params.id)
   }),
-  http.delete(at(paths.message), ({ params }) => {
-    const found = mock.messages.find(m => m.id === Number(params.id))
-    if (!found) return refused(`There is no greeting ${String(params.id)}.`, 404)
-    mock.messages = mock.messages.filter(m => m !== found)
-    return HttpResponse.json(found)
+  http.put(at(paths.picture), ({ request, params }) =>
+    mock.pictures.some(p => p.id === Number(params.id)) ? keep(request, Number(params.id)) : missing(params.id),
+  ),
+  http.delete(at(paths.picture), ({ params }) => {
+    const found = mock.pictures.find(p => p.id === Number(params.id))
+    if (!found) return missing(params.id)
+    mock.pictures = mock.pictures.filter(p => p !== found)
+    return HttpResponse.json(summary(found))
+  }),
+  http.get(at(paths.worksheets), () => HttpResponse.json([worksheet])),
+  http.post(at(paths.answers), async ({ request }) => {
+    mock.answers.push(await request.json())
+    // A fixed marking, one part of each kind of outcome: the server's own marking is tested in Python.
+    return HttpResponse.json({
+      answer_id: mock.answers.length,
+      results: [
+        { part: 'sticks', correct: true, score: 1, reason: null, found: [] },
+        { part: 'apples', correct: false, score: 0.5, reason: 'off_by_one', found: [] },
+        { part: 'balloon', correct: false, score: 0, reason: null, found: [] },
+        { part: 'groups', correct: false, score: 0, reason: 'missing_join', found: [] },
+      ],
+    })
   }),
 ]
 
-// States. A request that never answers is "loading"; 503 is a server that is down. The app's query
-// client retries once, so an error shows after about a second (tests turn retries off).
+// States. A request that never answers is "loading"; 503 is a server that is down.
+const down = () => new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' })
 
-export const messagesLoading = http.get(at(paths.messages), () => delay('infinite'))
-export const messagesEmpty = http.get(at(paths.messages), () => HttpResponse.json([]))
-export const messagesError = http.get(at(paths.messages), () => new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' }))
-export const addFails = http.post(at(paths.messages), () => new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' }))
-export const removeFails = http.delete(at(paths.message), () => new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' }))
-
-export const logLoading = http.get(at(paths.messagesPage), () => delay('infinite'))
-export const logEmpty = http.get(at(paths.messagesPage), () => HttpResponse.json({ items: [], next: null, total: null }))
-export const logError = http.get(at(paths.messagesPage), () => new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' }))
-/** 75 greetings, four pages of 20. */
-export const logLong = http.get(at(paths.messagesPage), ({ request }) => HttpResponse.json(messagePage(request.url, longLog)))
-/** The first page arrives; every page after it fails, so the list shows its Try again row. */
-export const logLaterPageError = http.get(at(paths.messagesPage), ({ request }) =>
-  new URL(request.url).searchParams.has('after')
-    ? new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' })
-    : HttpResponse.json(messagePage(request.url, longLog)),
-)
+export const picturesLoading = http.get(at(paths.pictures), () => delay('infinite'))
+export const picturesEmpty = http.get(at(paths.pictures), () => HttpResponse.json([]))
+export const picturesError = http.get(at(paths.pictures), down)
+export const keepFails = http.post(at(paths.pictures), down)
+export const changeFails = http.put(at(paths.picture), down)
+export const removeFails = http.delete(at(paths.picture), down)
+export const worksheetsError = http.get(at(paths.worksheets), down)
+export const checkFails = http.post(at(paths.answers), down)
 
 export const systemLoading = http.get(at(paths.system), () => delay('infinite'))
 export const systemError = http.get(at(paths.system), () => new HttpResponse(null, { status: 503, statusText: 'Service Unavailable' }))

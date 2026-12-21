@@ -2,6 +2,20 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-21
+
+**The template becomes strata-pen: a drawing app for pen, mouse and touch, with a first marked worksheet (branch `claude/project-thread-hqfgil`)**
+Asked for: a kid-friendly drawing web app for a pen display, also usable with mouse and iPhone touch, with no lag, using strata-react and adding its pen components there; then a worksheet canvas that records strokes and marks them.
+
+- `web/src/screens/DrawScreen.tsx`, `PicturesScreen.tsx`, `WorksheetScreen.tsx` (**new**): the sheet with its tools, the gallery, and the worksheet with check and playback. `GreetingsScreen.tsx`, `LogScreen.tsx` and their tests, stories and baselines removed.
+- `web/src/draw/` (**new**): paint box, what the browser holds, saving an image, the printed scene, playback.
+- `web/src/api.ts`, `api.generated.ts`, `openapi.json`, `mocks/`, `routes.tsx`, `screens/Layout.tsx`, `styles/`: the new endpoints; the default strata-react look replaces the generated theme.
+- `web/public/stamp-*.svg` (**new**), `NOTICE`: Noto Emoji stamps.
+- `src/app/`: `pictures.py`, `worksheets.py` (**new**), a new first migration, settings (`PEN_*`, `record`), routes and commands (`pictures`, `answers`); `greet.py` removed.
+- `web/tests/`, `tests/`, `web/strata-visual.config.ts` and baselines: rewritten for these screens.
+- `pyproject.toml`, `web/package.json`: **pinned to unreleased commits** of strata-python (`strata_python.ink`) and strata-react (`SketchPad`, moving from 2.x to 3.x); switch to releases once they are published.
+- README, AGENTS.md, `docs/`, `deploy/app.service`, test READMEs: describe this app.
+
 ## 2026-12-20
 
 **Every dependency current: strata-python 1.0, strata-react 2.7, the System screen on `SystemPanel` (branch `claude/project-thread-8dbn9d`)**

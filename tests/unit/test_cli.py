@@ -3,8 +3,9 @@ import json
 from pathlib import Path
 
 import pytest
+from strata_python.ink import Drawing
 
-from app import cli
+from app import cli, db, pictures, worksheets
 from app.server import app as server_app
 
 
@@ -24,35 +25,33 @@ def test_doctor_success_and_missing_module(capsys: pytest.CaptureFixture[str], m
     assert "MISSING  uvicorn" in capsys.readouterr().out
 
 
-def test_hello_and_messages_commands(capsys: pytest.CaptureFixture[str], db_env: str):
-    assert cli.main(["hello"]) == 0
-    assert capsys.readouterr().out.strip() == "Hello, World!"
-    assert cli.main(["hello", "Alice", "--greeting", "Hi", "--save", "--json"]) == 0
-    rec = json.loads(capsys.readouterr().out)
-    assert (rec["id"], rec["message"]) == (1, "Hi, Alice!")
+def test_pictures_and_answers_commands(capsys: pytest.CaptureFixture[str], db_env: str):
+    assert cli.main(["pictures"]) == 0
+    assert "no pictures kept yet" in capsys.readouterr().out
+    assert cli.main(["answers"]) == 0
+    assert "no worksheet answers kept yet" in capsys.readouterr().out
 
-    assert cli.main(["messages"]) == 0
-    assert "#1    Hi, Alice!" in capsys.readouterr().out
-    assert cli.main(["messages", "--json"]) == 0
-    assert [m["name"] for m in json.loads(capsys.readouterr().out)] == ["Alice"]
-    assert cli.main(["messages", "--clear"]) == 0
-    assert "cleared 1 greeting(s)" in capsys.readouterr().out
-    assert cli.main(["messages"]) == 0
-    assert "no greetings kept yet" in capsys.readouterr().out
-    assert cli.main(["messages", "--clear", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out) == {"cleared": 0}
-
-    with pytest.raises(SystemExit, match="at most 120 characters"):
-        cli.main(["hello", "x" * 121, "--save"])
+    drawing = Drawing(width=1000, height=700)
+    with db.session() as s:
+        pictures.keep(s, pictures.PictureIn(drawing=drawing, thumbnail="data:image/png;base64,AAAA"))
+        worksheets.mark(s, "picnic", worksheets.AnswerIn(drawing=drawing))
+    assert cli.main(["pictures"]) == 0
+    assert "#1" in capsys.readouterr().out
+    assert cli.main(["pictures", "--json"]) == 0
+    assert [p["id"] for p in json.loads(capsys.readouterr().out)] == [1]
+    assert cli.main(["answers"]) == 0
+    assert "picnic     sticks too_few" in capsys.readouterr().out
+    assert cli.main(["answers", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)[0]["drawing"]["width"] == 1000
 
 
 def test_set_serve_and_openapi_commands(
     capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
 ):
-    assert cli.main(["set", "style"]) == 0
-    assert "style = excited  (one of: excited, calm)" in capsys.readouterr().out
-    assert cli.main(["set", "greeting", "Howdy"]) == 0
-    assert "greeting = Howdy" in capsys.readouterr().out
+    assert cli.main(["set", "record"]) == 0
+    assert "record = on  (one of: on, off)" in capsys.readouterr().out
+    assert cli.main(["set", "record", "off"]) == 0
+    assert "record = off" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="unknown setting"):
         cli.main(["set", "bad_key", "val"])
 
@@ -63,4 +62,4 @@ def test_set_serve_and_openapi_commands(
 
     out = tmp_path / "openapi.json"
     assert cli.main(["openapi", "-o", str(out)]) == 0
-    assert '"/api/messages/page"' in out.read_text(encoding="utf8")
+    assert '"/api/pictures"' in out.read_text(encoding="utf8")

@@ -1,5 +1,5 @@
-"""Where the records are. `STRATA_DB_URL` or `APP_DATABASE_URL` names a database (the shared Postgres in a deployment);
-with neither, a SQLite file in the app's home folder (`~/.app/app.db`, moved with APP_HOME), so a checkout runs with
+"""Where the records are. `STRATA_DB_URL` or `PEN_DATABASE_URL` names a database (the shared Postgres in a deployment);
+with neither, a SQLite file in the app's home folder (`~/.pen/pen.db`, moved with PEN_HOME), so a checkout runs with
 nothing to set up. The server opens it through `strata_python.db.web.add_database`; the CLI through `session()`."""
 
 from collections.abc import Generator
@@ -15,7 +15,7 @@ PROJECT = Project.load(__file__)
 
 
 def default_url() -> str:
-    """The SQLite fallback, read each time it is needed, so a test's or a run's APP_HOME is followed."""
+    """The SQLite fallback, read each time it is needed, so a test's or a run's PEN_HOME is followed."""
     return local_url(settings.SETTINGS)
 
 

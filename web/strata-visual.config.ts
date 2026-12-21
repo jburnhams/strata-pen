@@ -24,44 +24,29 @@ export default defineVisualConfig({
     viewports: ['wide', 'phone'],
     routes: [
       {
-        name: 'greetings',
+        name: 'draw',
         path: '/',
         states: {
-          ready: [],
-          removed: {
+          empty: [],
+          // Two lines drawn with the mouse, held still long enough that both take the same width every run.
+          drawn: {
             setup: async page => {
-              await page.getByRole('button', { name: 'Remove Welcome, Frances!' }).click()
-              await page.getByRole('button', { name: 'Undo' }).waitFor()
-            },
-          },
-          selected: {
-            setup: async page => {
-              // React Aria draws the checkbox over a visually hidden input, which Playwright will not click: Space on it, as the keyboard chooses a row.
-              // A press that lands while the page is still settling is lost (the CI runner lost one now and then), so wait for the page to be quiet and press again until the row is checked.
-              await page.waitForLoadState('networkidle')
-              for (const name of ['Select Welcome, Frances!', 'Select Hello, Ken!']) {
-                const box = page.getByRole('checkbox', { name })
-                for (let attempt = 0; attempt < 5 && !(await box.isChecked()); attempt++) {
-                  await box.press('Space')
-                  await page.waitForTimeout(200)
-                }
+              const box = await page.getByRole('img', { name: /^My picture/ }).boundingBox()
+              if (!box) throw new Error('no sheet')
+              for (const y of [0.3, 0.6]) {
+                await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * y)
+                await page.mouse.down()
+                await page.mouse.move(box.x + box.width * 0.8, box.y + box.height * y)
+                await page.mouse.up()
               }
-              await page.getByRole('button', { name: 'Remove 2' }).waitFor()
-            },
-          },
-          invalid: {
-            setup: async page => {
-              await page.getByRole('textbox', { name: 'Name' }).fill('x'.repeat(121))
-              await page.getByRole('button', { name: 'Send greeting' }).click()
-              await page.getByText('Use at most 120 characters').waitFor()
+              await page.getByRole('img', { name: 'My picture, 2 marks' }).waitFor()
+              await page.mouse.move(0, 0)
             },
           },
         },
       },
-      // The log is shot with one page. A long log is not screenshotted: the list asks for the next page on
-      // its own as its end comes near, and focus and scroll move as pages land, so which rows are in view
-      // depends on timing (two machines disagreed). Its paging is tested in jsdom (tests/integration/LogScreen).
-      { name: 'log', path: '/log' },
+      { name: 'pictures', path: '/pictures' },
+      { name: 'worksheet', path: '/worksheet' },
       { name: 'system', path: '/system' },
       { name: 'settings', path: '/settings', states: { general: [], appearance: { path: '/settings?tab=appearance' } } },
     ],
