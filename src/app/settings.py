@@ -8,11 +8,7 @@ PEN_RECORD overrides the file (handy for tests and one-off runs).
 The file handling, precedence, validation and the `GET`/`PUT /api/settings` routes are
 [strata_python.settings](https://github.com/jburnhams/strata-python); this module only declares the app's settings."""
 
-from typing import Literal
-
 from strata_python.settings import Setting, Settings
-
-Record = Literal["on", "off"]
 
 SETTINGS = Settings("pen", [Setting("record", default="on", choices=["on", "off"])])
 

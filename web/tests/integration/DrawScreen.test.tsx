@@ -1,4 +1,7 @@
+import { renderWithStrata } from 'strata-react/testing'
+import { StrictMode } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test'
+import { DrawScreen } from '../../src/screens/DrawScreen'
 import { changeFails, keepFails } from '../../src/mocks/handlers'
 import { draw, layOut, sheet } from '../utils/pen'
 import { openApp, screen, waitFor } from '../utils/render'
@@ -10,7 +13,12 @@ beforeEach(() => {
   layOut()
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(callback => callback(new Blob(['png'], { type: 'image/png' })))
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  // jsdom has neither, so a test that adds them takes them away again.
+  Reflect.deleteProperty(URL, 'createObjectURL')
+  Reflect.deleteProperty(URL, 'revokeObjectURL')
+})
 
 const picture = () => sheet(/^My picture/)
 const strokes = () => (JSON.parse(localStorage.getItem('strata-pen:board') ?? '{}') as { drawing: { strokes: unknown[] } }).drawing.strokes
@@ -63,6 +71,23 @@ describe('Draw', () => {
     expect(strokes()).toHaveLength(0)
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     expect(strokes()).toHaveLength(1)
+  })
+
+  it('is still the kept picture after New picture is undone, and another one if drawn on instead', async () => {
+    const { user } = openApp('/')
+    draw(picture(), [100, 100], [200, 120])
+    await user.click(screen.getByRole('button', { name: 'Keep' }))
+    await waitFor(() => expect(mock.pictures).toHaveLength(3))
+    await user.click(screen.getByRole('button', { name: 'New picture' }))
+    await user.click(screen.getByRole('button', { name: 'Undo' }))
+    draw(picture(), [100, 300], [200, 320])
+    await user.click(await screen.findByRole('button', { name: /Keep|Kept/ }))
+    await waitFor(() => expect(mock.pictures[0].drawing.strokes).toHaveLength(2))
+    expect(mock.pictures).toHaveLength(3)
+    await user.click(screen.getByRole('button', { name: 'New picture' }))
+    draw(picture(), [300, 300], [400, 320])
+    await user.click(await screen.findByRole('button', { name: /Keep|Kept/ }))
+    await waitFor(() => expect(mock.pictures).toHaveLength(4))
   })
 
   it('opens a picture from the gallery, keeping the unkept one first', async () => {
@@ -155,5 +180,18 @@ describe('Draw', () => {
     draw(picture(), [100, 100], [200, 120])
     await user.click(screen.getByRole('button', { name: 'Save image' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('The picture is still here.')
+  })
+  it('keeps the held sheet once when React runs effects twice, as it does in development', async () => {
+    const first = openApp('/')
+    draw(picture(), [100, 100], [200, 120])
+    first.unmount()
+    renderWithStrata(
+      <StrictMode>
+        <DrawScreen />
+      </StrictMode>,
+      { route: '/?picture=2' },
+    )
+    expect(await screen.findByRole('img', { name: 'My picture, 1 mark' })).toBeInTheDocument()
+    expect(mock.pictures).toHaveLength(3)
   })
 })

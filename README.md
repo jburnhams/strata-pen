@@ -23,7 +23,7 @@ A Kamvas is a second screen with a pen: open the app in Chrome or Edge on that s
 
 Other commands: `uv run app doctor`, `uv run app pictures`, `uv run app answers` (kept worksheet answers, marked again), `uv run app set record off` (stop keeping answers).
 
-Pictures and answers are kept in `~/.pen/app.db` unless `STRATA_DB_URL` or `PEN_DATABASE_URL` names a database. For hot reload, run `./app serve` and `cd web && npm run dev` in two terminals.
+Pictures and answers are kept in `~/.pen/pen.db` unless `STRATA_DB_URL` or `PEN_DATABASE_URL` names a database. For hot reload, run `./app serve` and `cd web && npm run dev` in two terminals.
 
 ## Documentation
 

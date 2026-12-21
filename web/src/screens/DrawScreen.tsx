@@ -6,7 +6,7 @@
 // picture is written to this browser after every line, and opening another picture first keeps this one.
 import { useQueryClient } from '@tanstack/react-query'
 import { Eraser, FilePlus, Images, ListChecks, Paintbrush, PenLine, Pencil, Rainbow, Redo2, Settings, Stamp, Undo2 } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import {
   AsyncButton,
@@ -85,7 +85,11 @@ function OpenPicture({ id }: { id: number }) {
 function PutOnSheet({ picture }: { picture: PictureOut }) {
   const queryClient = useQueryClient()
   const [state, setState] = useState<'working' | 'done' | 'failed'>('working')
+  // Once only, also under StrictMode's second run: a second would keep the held sheet twice.
+  const started = useRef(false)
   useEffect(() => {
+    if (started.current) return
+    started.current = true
     void (async () => {
       const held = readBoard()
       if (!held.kept && held.drawing.strokes.length) {
@@ -103,7 +107,9 @@ function PutOnSheet({ picture }: { picture: PictureOut }) {
 function DrawingBoard() {
   const [start] = useState(readBoard)
   const state = useDrawing({ initial: start.drawing })
-  const [id, setId] = useState(start.id)
+  // Which gallery picture the sheet is, told by its first stroke: a new picture has none or another, Undo brings
+  // it back with the old one, and a Keep that answers after New picture cannot claim the fresh sheet.
+  const [owner, setOwner] = useState(start.id === null ? null : { id: start.id, first: start.drawing.strokes[0]?.id })
   const [keptStrokes, setKeptStrokes] = useState(start.kept ? state.drawing.strokes : null)
   const [held, setHeld] = useState(true)
   const [tool, setTool] = useState<Tool>('crayon')
@@ -113,6 +119,7 @@ function DrawingBoard() {
   const queryClient = useQueryClient()
   const { drawing, history } = state
   const blank = drawing.strokes.length === 0
+  const id = owner && drawing.strokes[0]?.id === owner.first ? owner.id : null
   const kept = keptStrokes === drawing.strokes
 
   useCommands(history.commands)
@@ -120,18 +127,16 @@ function DrawingBoard() {
 
   const save = useAsyncAction(async () => {
     const strokes = drawing.strokes
-    setId(await keep({ drawing, id, kept }))
+    const saved = await keep({ drawing, id, kept })
+    setOwner({ id: saved, first: strokes[0]?.id })
     setKeptStrokes(strokes)
     await queryClient.invalidateQueries({ queryKey: keys.pictures })
     await queryClient.invalidateQueries({ queryKey: keys.system })
   })
   const share = useAsyncAction(() => saveImage(drawing))
 
-  const startAgain = () => {
-    state.clear('start again')
-    // What comes next is a new picture; the kept one stays as it is.
-    setId(null)
-  }
+  // What is drawn next is a new picture; the kept one stays as it is.
+  const startAgain = () => state.clear('start again')
 
   return (
     <main className="flex h-dvh touch-manipulation flex-col gap-2 p-2 select-none">

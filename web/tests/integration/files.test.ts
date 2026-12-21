@@ -11,8 +11,12 @@ beforeEach(() => {
   vi.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation(callback => callback(new Blob(['png'], { type: 'image/png' })))
 })
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
   vi.unstubAllGlobals()
+  // jsdom has neither, so what a test adds is taken away again.
+  Reflect.deleteProperty(URL, 'createObjectURL')
+  Reflect.deleteProperty(URL, 'revokeObjectURL')
 })
 
 /** jsdom has no share sheet: a navigator that has one, answering as given. */
@@ -33,7 +37,6 @@ describe('saving a picture', () => {
     expect(click).toHaveBeenCalledOnce()
     vi.advanceTimersByTime(1000)
     expect(revoke).toHaveBeenCalledWith('blob:picture')
-    vi.useRealTimers()
   })
 
   it('offers the share sheet, and closing it is not a failure', async () => {
