@@ -17,3 +17,5 @@ A service file that names a launch command can go stale when the repo is restruc
 - Change the unit in the same change as any rename of the package, the command or the port.
 - After a restart, a port that answers is not proof the right app is running: compare `/api/health`'s `commit` with the checkout's (`git rev-parse HEAD`).
 - Records live outside the checkout (step 3), so redeploying never touches them; a new revision in `src/app/migrations/` is applied on the first request after the restart.
+
+The guessing game's second opinion fetches a 22 MB model from Hugging Face into `<app home>/models/` the first time someone draws on `/guess`. A server with no way out keeps working: the browser guesses alone. `./app set second_opinion off` stops it asking.

@@ -4,6 +4,13 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-22
 
+**The guessing game knows 345 things, lists them, and can get a second opinion.** Jonathan asked for a better recogniser that stays small in the browser, a server option that does not need the GPU, and a list of what it can recognise.
+- `web/src/recognise/`: **new** `guesser.ts` and `worker.ts` (guessing off the page's thread), `useGuesses.ts`, `combine.ts`, `Things.tsx` (the searchable list); `model.ts` runs deeper networks; `say.ts` words plurals and places; `models/drawings.json` is the 345-thing network.
+- **new** `src/app/second_opinion.py`, `guess_labels.json`; `server/app.py` `POST /api/guess`; `settings.py` `second_opinion` (on by default), also on the settings page.
+- `tools/train_recognisers.py`: the guesser is trained with torch, on a GPU when there is one, and `--captured` adds drawings of our own.
+- `pyproject.toml`, `uv.lock`: numpy, onnxruntime, pillow. `NOTICE`: DeiT tiny (Apache 2.0).
+- **new** `tests/unit/test_second_opinion.py`, `tests/data/tiny_guesser.onnx`, `web/tests/unit/guessing.test.ts`, `web/tests/utils/worker.ts`; baselines of the guess and settings screens.
+
 **Guess my drawing, and reading printed letters.** Jonathan asked for a guessing game and letter and word recognition from strokes, in the browser.
 - `web/src/recognise/` (**new**): the drawing-to-picture step (`raster.ts`), a small network in plain TypeScript (`model.ts`), grouping strokes into characters and reading them with no dictionary (`letters.ts`), and the trained weights and test samples (`models/`).
 - `tools/train_recognisers.py`, `tools/letter_shapes.py` (**new**): train them. Guesser: 40 Quick, Draw! categories. Reader: distorted copies of hand-written letter shapes plus UJIpenchars2's 40 training writers (CC BY 4.0, in `NOTICE`); 87% of characters and 63% of words on its other 20, all adults. Not yet measured on a child.

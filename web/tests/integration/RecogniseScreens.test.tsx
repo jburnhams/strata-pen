@@ -37,6 +37,23 @@ describe('the second opinion', () => {
   })
 })
 
+describe('a server that cannot help', () => {
+  it('leaves the browser guess standing', async () => {
+    let asked = 0
+    server.use(
+      http.post(`*${paths.guess}`, () => {
+        asked++
+        return HttpResponse.json({ detail: 'no' }, { status: 500 })
+      }),
+    )
+    openApp('/guess')
+    await screen.findByText(/Draw something/)
+    draw(sheet(/^My drawing/), [100, 100], [400, 100])
+    await waitFor(() => expect(asked).toBe(1), { timeout: 4000 })
+    expect(screen.getByRole('status')).toHaveTextContent(/Is it|I don't know/)
+  })
+})
+
 describe('the list of things', () => {
   it('shows what can be guessed, and finds one', async () => {
     const { user } = openApp('/guess')
