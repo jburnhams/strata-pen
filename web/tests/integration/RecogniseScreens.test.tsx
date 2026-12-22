@@ -163,6 +163,16 @@ describe('keeping a sitting', () => {
     expect(screen.getByRole('status')).toHaveTextContent('I read:')
   })
 
+  it('lets a small send outlive the page', async () => {
+    const sent = vi.spyOn(globalThis, 'fetch')
+    openApp('/write')
+    await screen.findByText(/Print on the lines/)
+    draw(sheet(/^My writing/), [200, 60], [200, 260])
+    window.dispatchEvent(new Event('pagehide'))
+    await waitFor(() => expect(Object.keys(mock.sessions)).toHaveLength(1))
+    expect(sent.mock.calls.find(([, init]) => init?.method === 'PUT')?.[1]?.keepalive).toBe(true)
+  })
+
   it('gives a sheet that never said its size the size of its ink', () => {
     const stroke = { id: 's1', brush: brushFor('pen', '#000000', 's'), points: [[30.5, 12]] as [number, number][] }
     expect(kept({ width: 0, height: 0, strokes: [stroke] })).toMatchObject({ width: 31, height: 12 })

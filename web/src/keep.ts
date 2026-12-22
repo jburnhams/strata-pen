@@ -11,11 +11,13 @@ export type Sitting = Partial<Schema<'SittingIn'>> & Pick<Schema<'SittingIn'>, '
 
 /** How long the pen rests before the sitting is sent. */
 export const KEEP_MS = 1000
+const KEEPALIVE_BYTES = 60_000
 
 /** The drawing as the server takes it. A sheet that never said its size is as big as its ink. */
 export function kept(drawing: Drawing): Schema<'Drawing'> {
   const points = drawing.strokes.flatMap(s => s.points)
-  const span = (axis: 0 | 1) => Math.min(20000, Math.max(1, Math.ceil(Math.max(0, ...points.map(p => p[axis] as number)))))
+  // Not `Math.max(...points)`: a long drawing has more points than a call can take.
+  const span = (axis: 0 | 1) => Math.min(20000, Math.max(1, Math.ceil(points.reduce((far, p) => Math.max(far, p[axis] as number), 0))))
   return toServer({ ...drawing, width: drawing.width || span(0), height: drawing.height || span(1) })
 }
 
@@ -47,5 +49,9 @@ function send(waiting: { current: { name: string; sitting: Sitting; timer: numbe
   if (!due) return
   waiting.current = null
   window.clearTimeout(due.timer)
-  void api.put('/api/sessions/{key}', { path: { key: due.name }, json: due.sitting as Schema<'SittingIn'> }).catch(() => undefined)
+  const json = due.sitting as Schema<'SittingIn'>
+  // `keepalive` lets the send finish after the page has gone, but browsers refuse it over 64 KiB, so a bigger
+  // sitting is sent without: closing the page may then lose what was drawn since the pen last rested.
+  const keepalive = new Blob([JSON.stringify(json)]).size < KEEPALIVE_BYTES
+  void api.put('/api/sessions/{key}', { path: { key: due.name }, json, keepalive }).catch(() => undefined)
 }
