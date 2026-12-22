@@ -69,3 +69,11 @@ def test_an_unknown_sheet_or_an_unreadable_response_is_refused(client: TestClien
     assert client.post("/api/worksheets/nope/answers", json=answer([])).status_code == 404
     refused = client.post("/api/worksheets/picnic/answers", json={"response": {"kind": "canvas"}})
     assert (refused.status_code, refused.json()["detail"]) == (400, "invalid_value")
+
+
+def test_an_answer_too_large_to_keep_is_refused(client: TestClient):
+    body = {"response": {"kind": "canvas", "version": 1, "events": [], "extra": "x" * worksheets.MAX_RESPONSE_BYTES}}
+    refused = client.post("/api/worksheets/picnic/answers", json=body)
+    assert refused.status_code in (400, 422)
+    with db.session() as s:
+        assert worksheets.answers(s) == []

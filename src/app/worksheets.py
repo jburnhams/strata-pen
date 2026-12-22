@@ -11,7 +11,7 @@ import json
 import math
 from typing import Any, Literal
 
-from pydantic import BaseModel, TypeAdapter
+from pydantic import BaseModel, TypeAdapter, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python import pen_canvas
@@ -19,6 +19,10 @@ from strata_python.contracts import ApiModel
 
 from app import settings
 from app.models import Answer
+
+
+# What `PenCanvas` will record at most. Checked here too, as the whole response is kept, unknown keys and all.
+MAX_RESPONSE_BYTES = 1_000_000
 
 
 class Art(ApiModel):
@@ -62,6 +66,13 @@ class Marked(ApiModel):
 
 class AnswerIn(BaseModel):
     response: dict[str, Any]  # PenCanvas's `canvas` response: every event, rubbed-out lines included
+
+    @field_validator("response")
+    @classmethod
+    def _bounded(cls, response: dict[str, Any]) -> dict[str, Any]:
+        if len(json.dumps(response, separators=(",", ":"))) > MAX_RESPONSE_BYTES:
+            raise ValueError("the answer is too large")
+        return response
 
 
 class Sheet:
