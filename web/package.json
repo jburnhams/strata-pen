@@ -32,7 +32,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.2",
-    "strata-react": "github:jburnhams/strata-react#4ff06110587c40fcca840659ebb95156e7ad51b7"
+    "strata-react": "github:jburnhams/strata-react#c2bf0938a3bb778ee730a8e823d01daa8cbc9d3e"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.6.8",
