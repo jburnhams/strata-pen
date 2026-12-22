@@ -1,8 +1,9 @@
-// A worksheet's printed scene, drawn from the server's description (src/app/worksheets.py) in sheet
-// units, under the ink. The colours are those of print on white paper, not of the app's theme.
-import type { Art, Worksheet } from '../api'
+// The print of a worksheet that is not an object of the scene (words, stalks, berries), drawn from the server's
+// description (src/app/worksheets.py) in sheet units, under `PenCanvas`'s own objects. The colours are those of
+// print on white paper, not of the app's theme.
+import type { Art } from '../api'
 
-const INK = '#2b2b30'
+const INK = '#1b1b1f'
 const line = { fill: 'none', stroke: INK, strokeWidth: 3 } as const
 
 function Berry({ x, y }: { x: number; y: number }) {
@@ -23,22 +24,10 @@ function Item({ art }: { art: Art }) {
           {art.text}
         </text>
       )
-    case 'box':
-      return <rect x={x} y={y} width={art.width} height={art.height} rx={12} {...line} strokeDasharray="10 8" />
-    case 'apple':
-      return (
-        <g {...line}>
-          <circle cx={x} cy={y} r={r} />
-          <path d={`M${x} ${y - r}q4 -18 16 -20M${x + 6} ${y - r - 12}q18 -4 24 8q-18 6 -24 -8`} />
-        </g>
-      )
-    case 'balloon':
-      return (
-        <g {...line}>
-          <circle cx={x} cy={y} r={r} />
-          <path d={`M${x} ${y + r}l-7 11h14ZM${x} ${y + r + 11}q14 22 -2 46`} />
-        </g>
-      )
+    case 'stalk':
+      return <path d={`M${x} ${y - r}q4 -18 16 -20M${x + 6} ${y - r - 12}q18 -4 24 8q-18 6 -24 -8`} {...line} />
+    case 'string':
+      return <path d={`M${x} ${y + r}l-7 11h14ZM${x} ${y + r + 11}q14 22 -2 46`} {...line} />
     case 'berries': {
       // A row of two, or two rows, centred on the group.
       const spots = Array.from({ length: art.count }, (_, i) => {
@@ -56,24 +45,21 @@ function Item({ art }: { art: Art }) {
         </>
       )
     }
-    case 'number':
+    case 'digit':
       return (
-        <g>
-          <circle cx={x} cy={y} r={r} {...line} />
-          <text x={x} y={y + 14} fontSize={40} textAnchor="middle" fill={INK}>
-            {art.text}
-          </text>
-        </g>
+        <text x={x} y={y + 14} fontSize={40} textAnchor="middle" fill={INK}>
+          {art.text}
+        </text>
       )
   }
 }
 
-export function Scene({ sheet }: { sheet: Worksheet }) {
+export function Scene({ art }: { art: readonly Art[] }) {
   return (
-    <svg viewBox={`0 0 ${sheet.width} ${sheet.height}`} preserveAspectRatio="none" aria-hidden className="size-full font-sans">
-      {sheet.art.map((art, i) => (
-        <Item key={i} art={art} />
+    <g className="font-sans">
+      {art.map((item, i) => (
+        <Item key={i} art={item} />
       ))}
-    </svg>
+    </g>
   )
 }

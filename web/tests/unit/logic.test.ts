@@ -1,13 +1,12 @@
 import { readFileSync } from 'node:fs'
-import { colorSchemeScript, type DrawingOp, emptyDrawing, format, type Stroke } from 'strata-react'
+import { type CanvasResponse, colorSchemeScript, emptyDrawing, format } from 'strata-react'
 import { describe, expect, it } from 'vite-plus/test'
 import { fromServer } from '../../src/api'
 import { emptyBoard, readBoard, writeBoard } from '../../src/draw/board'
 import { brushFor, stampSrc, widthOf } from '../../src/draw/paint'
-import { drawingAt, playbackLength } from '../../src/draw/playback'
+import { canvasAt, playbackLength } from '../../src/draw/playback'
 import { systemNearlyFull, systemStatus } from '../../src/mocks/fixtures'
 import { describeDisk, homeDisk, ofSize } from '../../src/screens/SystemScreen'
-import { hints } from '../../src/screens/WorksheetScreen'
 
 describe('the paint box', () => {
   it('gives each tool its own brush and width', () => {
@@ -48,56 +47,39 @@ describe('what the browser holds', () => {
   })
 })
 
-describe('playing an answer back', () => {
-  const stroke: Stroke = {
-    id: 'a',
-    brush: brushFor('pen', '#000000', 's'),
-    points: [
-      [0, 0, 0.5, 0],
-      [5, 0, 0.5, 100],
-      [9, 0, 0.5, 200],
+describe('playing back an answer', () => {
+  const response: CanvasResponse = {
+    kind: 'canvas',
+    version: 1,
+    submittedAt: 0,
+    events: [
+      {
+        seq: 1,
+        t: 0,
+        type: 'stroke',
+        pointer: 'pen',
+        ink: 'black',
+        points: [
+          [0, 0, 0, 0.5],
+          [5, 5, 100, 0.5],
+          [9, 9, 200, 0.5],
+        ],
+      },
+      { seq: 2, t: 900, type: 'undo', target: 1 },
     ],
   }
-  const log: DrawingOp[] = [
-    { op: 'add', stroke, index: 0 },
-    { op: 'remove', stroke, index: 0 },
-  ]
-  const blank = emptyDrawing(10, 10)
 
-  it('grows each line at the speed it was drawn, then takes away what was rubbed out', () => {
-    expect(playbackLength(log)).toBe(800)
-    expect(drawingAt(blank, log, 0).strokes).toHaveLength(0)
-    expect(drawingAt(blank, log, 120).strokes[0].points).toHaveLength(2)
-    expect(drawingAt(blank, log, 400).strokes[0].points).toHaveLength(3)
-    expect(drawingAt(blank, log, 800).strokes).toHaveLength(0)
-  })
-})
-
-describe('playing back a line with no timing', () => {
-  it('draws it at once', () => {
-    const untimed: DrawingOp[] = [
-      {
-        op: 'add',
-        stroke: {
-          id: 'b',
-          brush: brushFor('pen', '#000000', 's'),
-          points: [
-            [0, 0],
-            [1, 1],
-          ],
-        },
-        index: 0,
-      },
-    ]
-    expect(playbackLength(untimed)).toBe(301)
-    expect(drawingAt(emptyDrawing(10, 10), untimed, 0.5).strokes[0].points).toHaveLength(2)
-  })
-})
-
-describe('the worksheet', () => {
-  it('has a hint for every near miss the server names', () => {
-    for (const reason of ['off_by_one', 'too_few', 'too_many', 'wrong_colour', 'wrong_objects', 'missing_join', 'wrong_join', 'empty'])
-      expect(hints[reason]).toBeTruthy()
+  it('grows each line at the speed it was drawn, then takes away what was undone', () => {
+    expect(playbackLength(response.events)).toBe(800)
+    expect(canvasAt(response, 0).events).toHaveLength(0)
+    expect(canvasAt(response, 120).events[0]).toMatchObject({
+      points: [
+        [0, 0, 0, 0.5],
+        [5, 5, 100, 0.5],
+      ],
+    })
+    expect(canvasAt(response, 400).events).toHaveLength(1)
+    expect(canvasAt(response, 800).events).toHaveLength(2)
   })
 })
 

@@ -33,7 +33,8 @@ class Picture(Base):
 
 
 class Answer(Base):
-    """One checked worksheet: the strokes as drawn and every change made on the way, so it can be played and re-marked."""
+    """One checked worksheet: `PenCanvas`'s event log (in `events`), so it can be played and re-marked. `drawing` is empty,
+    except on rows from before the event log, which are kept and not re-marked."""
 
     __tablename__ = "answers"
 

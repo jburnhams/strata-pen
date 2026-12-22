@@ -16,7 +16,6 @@ export type PictureOut = Schema<'PictureOut'>
 export type Worksheet = Schema<'WorksheetOut'>
 export type Art = Schema<'Art'>
 export type Marked = Schema<'Marked'>
-export type PartResult = Schema<'PartResult'>
 export type Folder = Schema<'Folder'>
 /** `GET /api/system`: strata-python's SystemInfo plus this app's own numbers (src/app/system.py AppNumbers). */
 export type SystemStatus = Schema<'StrataPenSystemInfo'>

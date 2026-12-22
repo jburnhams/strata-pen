@@ -4,7 +4,7 @@ This file is for people and coding agents (`CLAUDE.md` imports it). It is the ba
 
 ## What this is
 
-A drawing app for children with pen, mouse or touch, and worksheets drawn on and marked. A Python backend (FastAPI + CLI) and a React frontend built on [strata-react](https://github.com/jburnhams/strata-react). Made from [python-app-template](https://github.com/jburnhams/python-app-template). Read [docs/overview.md](docs/overview.md) first. The ink canvas belongs in strata-react and stroke reading in `strata_python.ink`: change them there.
+A drawing app for children with pen, mouse or touch, and worksheets drawn on and marked. A Python backend (FastAPI + CLI) and a React frontend built on [strata-react](https://github.com/jburnhams/strata-react). Made from [python-app-template](https://github.com/jburnhams/python-app-template). Read [docs/overview.md](docs/overview.md) first. The ink canvases (`SketchPad`, `PenCanvas`) belong in strata-react and marking a worksheet in `strata_python.pen_canvas`: change them there.
 
 ## Rules for every change
 

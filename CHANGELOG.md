@@ -2,6 +2,15 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-22
+
+**The worksheet uses the libraries' `PenCanvas`.** Jonathan asked to see whether the new pen canvas could replace or merge with the app's own worksheet code; it could.
+- `src/app/worksheets.py`: the picnic sheet as `strata_python.pen_canvas` parameters; marks an event log; the answer kept is that log (no schema change; older rows are not re-marked).
+- `web/src/screens/WorksheetScreen.tsx`: `PenCanvas` (colour by tapping, rubber, undo, clear) in place of the screen's own tools; `draw/Scene.tsx` draws only the print that is not an object; `draw/playback.ts` plays the event log.
+- `web/src/mocks/worksheet.json` (**new**) and `tests/unit/test_worksheet_fixture.py` (**new**): the mock serves the server's own sheet, checked.
+- `pyproject.toml`: strata-python pinned to a `main` commit with `pen_canvas` (not yet released); `web/package.json`: `strata-react ^3.0.3`.
+- Worksheet visual baselines rewritten.
+
 ## 2026-12-21
 
 **The template becomes strata-pen: a drawing app for pen, mouse and touch, with a first marked worksheet (branch `claude/project-thread-hqfgil`)**

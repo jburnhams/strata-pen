@@ -3,46 +3,33 @@
   "schemas": {
    "AnswerIn": {
     "properties": {
-     "drawing": {
-      "$ref": "#/components/schemas/Drawing"
-     },
-     "events": {
-      "items": {
-       "additionalProperties": true,
-       "type": "object"
-      },
-      "maxItems": 10000,
-      "title": "Events",
-      "type": "array"
+     "response": {
+      "additionalProperties": true,
+      "title": "Response",
+      "type": "object"
      }
     },
     "required": [
-     "drawing"
+     "response"
     ],
     "title": "AnswerIn",
     "type": "object"
    },
    "Art": {
-    "description": "One thing printed on the sheet.",
+    "description": "One printed thing that is not an object of the scene.",
     "properties": {
      "count": {
       "default": 0,
       "title": "Count",
       "type": "integer"
      },
-     "height": {
-      "default": 0,
-      "title": "Height",
-      "type": "number"
-     },
      "kind": {
       "enum": [
-       "apple",
-       "balloon",
+       "label",
+       "stalk",
+       "string",
        "berries",
-       "number",
-       "box",
-       "label"
+       "digit"
       ],
       "title": "Kind",
       "type": "string"
@@ -56,11 +43,6 @@
       "default": "",
       "title": "Text",
       "type": "string"
-     },
-     "width": {
-      "default": 0,
-      "title": "Width",
-      "type": "number"
      },
      "x": {
       "title": "X",
@@ -76,8 +58,6 @@
      "x",
      "y",
      "r",
-     "width",
-     "height",
      "text",
      "count"
     ],
@@ -287,9 +267,20 @@
       ],
       "title": "Answer Id"
      },
+     "highlight": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Highlight",
+      "type": "array"
+     },
+     "message": {
+      "title": "Message",
+      "type": "string"
+     },
      "results": {
       "items": {
-       "$ref": "#/components/schemas/PartResult"
+       "$ref": "#/components/schemas/Result"
       },
       "title": "Results",
       "type": "array"
@@ -297,50 +288,11 @@
     },
     "required": [
      "results",
+     "message",
+     "highlight",
      "answer_id"
     ],
     "title": "Marked",
-    "type": "object"
-   },
-   "PartResult": {
-    "properties": {
-     "correct": {
-      "title": "Correct",
-      "type": "boolean"
-     },
-     "found": {
-      "items": {
-       "type": "string"
-      },
-      "title": "Found",
-      "type": "array"
-     },
-     "part": {
-      "title": "Part",
-      "type": "string"
-     },
-     "reason": {
-      "anyOf": [
-       {
-        "type": "string"
-       },
-       {
-        "type": "null"
-       }
-      ],
-      "title": "Reason"
-     },
-     "score": {
-      "title": "Score",
-      "type": "number"
-     }
-    },
-    "required": [
-     "part",
-     "correct",
-     "score"
-    ],
-    "title": "PartResult",
     "type": "object"
    },
    "PenSettings": {
@@ -447,6 +399,36 @@
      "ask"
     ],
     "title": "Question",
+    "type": "object"
+   },
+   "Result": {
+    "properties": {
+     "correct": {
+      "title": "Correct",
+      "type": "boolean"
+     },
+     "part": {
+      "title": "Part",
+      "type": "string"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "required": [
+     "part",
+     "correct",
+     "reason"
+    ],
+    "title": "Result",
     "type": "object"
    },
    "ServiceStatus": {
@@ -684,10 +666,6 @@
       "title": "Art",
       "type": "array"
      },
-     "height": {
-      "title": "Height",
-      "type": "number"
-     },
      "id": {
       "title": "Id",
       "type": "string"
@@ -699,22 +677,22 @@
       "title": "Questions",
       "type": "array"
      },
+     "stimulus": {
+      "additionalProperties": true,
+      "title": "Stimulus",
+      "type": "object"
+     },
      "title": {
       "title": "Title",
       "type": "string"
-     },
-     "width": {
-      "title": "Width",
-      "type": "number"
      }
     },
     "required": [
      "id",
      "title",
-     "width",
-     "height",
      "art",
-     "questions"
+     "questions",
+     "stimulus"
     ],
     "title": "WorksheetOut",
     "type": "object"

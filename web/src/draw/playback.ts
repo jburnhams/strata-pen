@@ -1,26 +1,26 @@
-// An answer played back from its log of changes, lines rubbed out along the way included: each line
-// grows at the speed it was drawn, with the waits between lines cut short.
-import { applyOp, type Drawing, type DrawingOp } from 'strata-react'
+// An answer played back from its event log, undos and rubbings out included: each line grows at the speed it
+// was drawn, with the waits between events cut short.
+import type { CanvasEvent, CanvasResponse } from 'strata-react'
 
 const PAUSE_MS = 300
 
-const durationOf = (op: DrawingOp) => (op.op === 'add' ? Math.max(1, op.stroke.points.at(-1)?.[3] ?? 0) : 0)
+const durationOf = (e: CanvasEvent) => (e.type === 'stroke' ? Math.max(1, e.points.at(-1)![2]) : 0)
 
-export const playbackLength = (log: readonly DrawingOp[]) => log.reduce((total, op) => total + durationOf(op) + PAUSE_MS, 0)
+export const playbackLength = (events: readonly CanvasEvent[]) => events.reduce((total, e) => total + durationOf(e) + PAUSE_MS, 0)
 
-/** The sheet as it was `ms` into the playback. */
-export function drawingAt(blank: Drawing, log: readonly DrawingOp[], ms: number): Drawing {
-  let drawing = blank
+/** The response as it was `ms` into the playback. */
+export function canvasAt(response: CanvasResponse, ms: number): CanvasResponse {
+  const events: CanvasEvent[] = []
   let left = ms
-  for (const op of log) {
+  for (const e of response.events) {
     if (left <= 0) break
-    const length = durationOf(op)
-    if (op.op === 'add' && left < length) {
-      const points = op.stroke.points.filter((p, i) => i === 0 || (p[3] ?? 0) <= left)
-      return applyOp(drawing, { ...op, stroke: { ...op.stroke, points } })
+    const length = durationOf(e)
+    if (e.type === 'stroke' && left < length) {
+      events.push({ ...e, points: e.points.filter((p, i) => i === 0 || p[2] <= left) })
+      break
     }
-    drawing = applyOp(drawing, op)
+    events.push(e)
     left -= length + PAUSE_MS
   }
-  return drawing
+  return { ...response, events }
 }

@@ -7,7 +7,7 @@
 // state: `server.use(picturesError)` in a test, `msw.use(picturesError)` in a story's beforeEach,
 // `states: { error: [picturesError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
-import type { PictureOut, Settings } from '../api'
+import type { Marked, PictureOut, Settings } from '../api'
 import { defaultSettings, pictures, systemNearlyFull as nearlyFull, systemStatus, worksheet } from './fixtures'
 
 /** What the mock server holds. Writes change it, so a test can keep a picture and see it listed. */
@@ -74,16 +74,19 @@ export const handlers = [
   http.get(at(paths.worksheets), () => HttpResponse.json([worksheet])),
   http.post(at(paths.answers), async ({ request }) => {
     mock.answers.push(await request.json())
-    // A fixed marking, one part of each kind of outcome: the server's own marking is tested in Python.
-    return HttpResponse.json({
+    // A fixed marking, some right and some not: the server's own marking is tested in Python.
+    const marked: Marked = {
       answer_id: mock.answers.length,
+      message: 'Count the red ones again.',
+      highlight: ['apple1'],
       results: [
-        { part: 'sticks', correct: true, score: 1, reason: null, found: [] },
-        { part: 'apples', correct: false, score: 0.5, reason: 'off_by_one', found: [] },
-        { part: 'balloon', correct: false, score: 0, reason: null, found: [] },
-        { part: 'groups', correct: false, score: 0, reason: 'missing_join', found: [] },
+        { part: 'sticks', correct: true, reason: null },
+        { part: 'apples', correct: false, reason: 'wrong_count' },
+        { part: 'balloon', correct: false, reason: 'empty' },
+        { part: 'groups', correct: false, reason: 'missing' },
       ],
-    })
+    }
+    return HttpResponse.json(marked)
   }),
 ]
 
@@ -111,3 +114,12 @@ export const saveSettingsFails = http.put(
 )
 /** A server installed from a wheel (no source commit) whose home folder's disk could not be read. */
 export const systemUnread = http.get(at(paths.system), () => HttpResponse.json({ ...systemStatus, commit: null, folders: [] }))
+/** Every part right: the sheet locks and offers to start again. */
+export const checkAllRight = http.post(at(paths.answers), () =>
+  HttpResponse.json({
+    answer_id: 1,
+    message: 'Well done.',
+    highlight: [],
+    results: ['sticks', 'apples', 'balloon', 'groups'].map(part => ({ part, correct: true, reason: null })),
+  } satisfies Marked),
+)

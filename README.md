@@ -4,7 +4,7 @@ A drawing app for children, made for a pen. It is meant for a pen display (Huion
 
 - **Draw**: pen, marker, crayon, rainbow, picture stamps and a rubber; nine colours and three sizes; undo and redo. A pen's pressure changes the line, its eraser end rubs out, and while the pen is near a resting hand draws nothing.
 - **Keep**: the picture on the sheet survives a reload. *Keep* puts it in *My pictures* (the app's database); *Save image* makes a PNG (on an iPhone, through the share sheet, which needs HTTPS).
-- **Worksheet**: draw on a printed scene (count sticks, colour apples, ring a balloon, join groups to numbers), then *Check*. Every line is sent with its timing, read and marked by `strata_python.ink`, and can be played back.
+- **Worksheet**: draw on a printed scene (count sticks, colour apples, ring a balloon, join groups to numbers), then *Check*. What is drawn and coloured is sent with its timing, marked by `strata_python.pen_canvas`, and can be played back.
 
 The ink itself is strata-react's `SketchPad`: it listens to the browser directly and paints outside React, using every sample a pen sends plus the browser's prediction of the next, so the line keeps up with the hand.
 

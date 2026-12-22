@@ -34,15 +34,15 @@ def test_pictures_and_answers_commands(capsys: pytest.CaptureFixture[str], db_en
     drawing = Drawing(width=1000, height=700)
     with db.session() as s:
         pictures.keep(s, pictures.PictureIn(drawing=drawing, thumbnail="data:image/png;base64,AAAA"))
-        worksheets.mark(s, "picnic", worksheets.AnswerIn(drawing=drawing))
+        worksheets.mark(s, "picnic", worksheets.AnswerIn(response={"kind": "canvas", "version": 1, "events": []}))
     assert cli.main(["pictures"]) == 0
     assert "#1" in capsys.readouterr().out
     assert cli.main(["pictures", "--json"]) == 0
     assert [p["id"] for p in json.loads(capsys.readouterr().out)] == [1]
     assert cli.main(["answers"]) == 0
-    assert "picnic     sticks too_few" in capsys.readouterr().out
+    assert "picnic     sticks empty" in capsys.readouterr().out
     assert cli.main(["answers", "--json"]) == 0
-    assert json.loads(capsys.readouterr().out)[0]["drawing"]["width"] == 1000
+    assert json.loads(capsys.readouterr().out)[0]["response"]["kind"] == "canvas"
 
 
 def test_set_serve_and_openapi_commands(

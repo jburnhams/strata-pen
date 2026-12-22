@@ -132,15 +132,14 @@ export interface components {
     schemas: {
         /** AnswerIn */
         AnswerIn: {
-            drawing: components["schemas"]["Drawing"];
-            /** Events */
-            events?: {
+            /** Response */
+            response: {
                 [key: string]: unknown;
-            }[];
+            };
         };
         /**
          * Art
-         * @description One thing printed on the sheet.
+         * @description One printed thing that is not an object of the scene.
          */
         Art: {
             /**
@@ -149,15 +148,10 @@ export interface components {
              */
             count: number;
             /**
-             * Height
-             * @default 0
-             */
-            height: number;
-            /**
              * Kind
              * @enum {string}
              */
-            kind: "apple" | "balloon" | "berries" | "number" | "box" | "label";
+            kind: "label" | "stalk" | "string" | "berries" | "digit";
             /**
              * R
              * @default 0
@@ -168,11 +162,6 @@ export interface components {
              * @default
              */
             text: string;
-            /**
-             * Width
-             * @default 0
-             */
-            width: number;
             /** X */
             x: number;
             /** Y */
@@ -264,21 +253,12 @@ export interface components {
         Marked: {
             /** Answer Id */
             answer_id: number | null;
+            /** Highlight */
+            highlight: string[];
+            /** Message */
+            message: string;
             /** Results */
-            results: components["schemas"]["PartResult"][];
-        };
-        /** PartResult */
-        PartResult: {
-            /** Correct */
-            correct: boolean;
-            /** Found */
-            found?: string[];
-            /** Part */
-            part: string;
-            /** Reason */
-            reason?: string | null;
-            /** Score */
-            score: number;
+            results: components["schemas"]["Result"][];
         };
         /** PenSettings */
         PenSettings: {
@@ -325,6 +305,15 @@ export interface components {
             ask: string;
             /** Id */
             id: string;
+        };
+        /** Result */
+        Result: {
+            /** Correct */
+            correct: boolean;
+            /** Part */
+            part: string;
+            /** Reason */
+            reason: string | null;
         };
         /**
          * ServiceStatus
@@ -405,16 +394,16 @@ export interface components {
         WorksheetOut: {
             /** Art */
             art: components["schemas"]["Art"][];
-            /** Height */
-            height: number;
             /** Id */
             id: string;
             /** Questions */
             questions: components["schemas"]["Question"][];
+            /** Stimulus */
+            stimulus: {
+                [key: string]: unknown;
+            };
             /** Title */
             title: string;
-            /** Width */
-            width: number;
         };
     };
     responses: never;
