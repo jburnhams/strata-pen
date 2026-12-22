@@ -1,5 +1,5 @@
 """The guessing game's second opinion, with a few-kilobyte stand-in for the 22 MB model: `tests/data/tiny_guesser.onnx`
-(ONNX, 1×28 by 28 in, 345 scores out) says "house", or "sun" for a picture that is mostly ink."""
+(ONNX, 1x28x28 in, 345 scores out) says "house", or "sun" for a picture that is mostly ink."""
 
 import hashlib
 import math
