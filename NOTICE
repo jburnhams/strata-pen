@@ -2,4 +2,6 @@ Third-party material used or ported (see docs/progress.md for context):
 
 Structure, build configuration, test harness and conventions extracted from strata-360 and strata-stills.
 
+Drawing guesser (web/src/recognise/models/drawings.json): trained on the Quick, Draw! dataset, Copyright Google, CC BY 4.0, https://github.com/googlecreativelab/quickdraw-dataset
+
 Stamp pictures (web/public/stamp-*.svg): Noto Emoji, Copyright Google, Apache License 2.0, https://github.com/googlefonts/noto-emoji

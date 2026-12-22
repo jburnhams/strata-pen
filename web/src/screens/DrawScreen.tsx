@@ -5,7 +5,22 @@
 // Nothing a child does here needs a confirm dialog: Undo takes back a line or a cleared sheet, the
 // picture is written to this browser after every line, and opening another picture first keeps this one.
 import { useQueryClient } from '@tanstack/react-query'
-import { Eraser, FilePlus, Images, ListChecks, Paintbrush, PenLine, Pencil, Rainbow, Redo2, Settings, Stamp, Undo2 } from 'lucide-react'
+import {
+  Eraser,
+  FilePlus,
+  Images,
+  ListChecks,
+  Paintbrush,
+  PenLine,
+  Pencil,
+  Rainbow,
+  Redo2,
+  Settings,
+  Sparkles,
+  Stamp,
+  Type,
+  Undo2,
+} from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Navigate, useSearchParams } from 'react-router'
 import {
@@ -173,6 +188,14 @@ function DrawingBoard() {
           <ButtonLink to="/worksheet" variant="ghost">
             <ListChecks aria-hidden className="size-4" />
             <span className="sr-only md:not-sr-only">Worksheet</span>
+          </ButtonLink>
+          <ButtonLink to="/guess" variant="ghost">
+            <Sparkles aria-hidden className="size-4" />
+            <span className="sr-only md:not-sr-only">Guess</span>
+          </ButtonLink>
+          <ButtonLink to="/write" variant="ghost">
+            <Type aria-hidden className="size-4" />
+            <span className="sr-only md:not-sr-only">Write</span>
           </ButtonLink>
           <ButtonLink to="/settings" variant="ghost">
             <Settings aria-hidden className="size-4" />

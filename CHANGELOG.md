@@ -4,6 +4,13 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-22
 
+**Guess my drawing, and reading printed letters.** Jonathan asked for a guessing game and letter and word recognition from strokes, in the browser.
+- `web/src/recognise/` (**new**): the drawing-to-picture step (`raster.ts`), a small network in plain TypeScript (`model.ts`), grouping strokes into characters and reading them with no dictionary (`letters.ts`), and the trained weights (`models/`).
+- `tools/train_recognisers.py`, `tools/letter_shapes.py` (**new**): train them. Guesser: 40 Quick, Draw! categories. Reader: distorted copies of hand-written letter shapes, not yet measured on real handwriting.
+- `web/src/screens/GuessScreen.tsx`, `WriteScreen.tsx` (**new**), `routes.tsx`, `Layout.tsx`, `DrawScreen.tsx`: `/guess` and `/write`, linked from the sheet and the side nav.
+- `web/tests/unit/recognise.test.ts`, `web/tests/integration/RecogniseScreens.test.tsx`, `web/stories/recognise.stories.tsx` (**new**), `web/strata-visual.config.ts`, baselines.
+- `docs/overview.md`, `docs/implementation-plan.md`, `README.md`, `NOTICE` (Quick, Draw! CC BY 4.0).
+
 **The worksheet sets its own tolerances.** Jonathan asked for variable tolerances in the pen canvas; the library has them, and this sheet uses them.
 - `src/app/worksheets.py`: a retraced stick counts once, a ring may be drawn in pieces, the colour on top wins.
 - `tests/unit/test_worksheets.py`: each of those.

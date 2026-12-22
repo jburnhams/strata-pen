@@ -1,6 +1,6 @@
 // The frame of every screen but the drawing sheet itself (which fills the window): product name, side nav
 // (a scrolling row on phones) and the main region, from Strata's AppShell.
-import { Images, ListChecks, Palette, Server, Settings } from 'lucide-react'
+import { Images, ListChecks, Palette, PenLine, Server, Settings, Sparkles } from 'lucide-react'
 import { Outlet } from 'react-router'
 import { AppShell, type NavItem } from 'strata-react'
 
@@ -8,6 +8,8 @@ export const nav: NavItem[] = [
   { to: '/', label: 'Draw', icon: Palette, end: true },
   { to: '/pictures', label: 'My pictures', icon: Images },
   { to: '/worksheet', label: 'Worksheet', icon: ListChecks },
+  { to: '/guess', label: 'Guess my drawing', icon: Sparkles },
+  { to: '/write', label: 'Write', icon: PenLine },
   { to: '/settings', label: 'Settings', icon: Settings },
   { to: '/system', label: 'System', icon: Server },
 ]
