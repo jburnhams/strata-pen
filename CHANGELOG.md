@@ -4,6 +4,9 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-22
 
+**strata-python from PyPI again.** 1.0.22 has the `shade` task and ink recordings.
+- `pyproject.toml`, `uv.lock`: `strata-python[db]>=1.0.22,<2`, no more commit pin.
+
 **Tracing and colouring-in exercises.** Asked for: tracing and colouring exercises, scoring how closely a line follows a shape and how well colour stays inside, keeping every raw sample.
 - **new** `src/app/exercises.py`, `tests/unit/test_exercises.py`: eight sheets and `GET /api/exercises`; answers go to the worksheet's marking route.
 - `src/app/worksheets.py`, `models.py`, **new** `migrations/20261222_066e570c40bd_answers_keep_their_raw_recording.py`: the raw recording is kept with each answer (while recording is on), and results carry their scores. Each sheet says its `kind` (worksheet, trace or colour), which picks its icon.
