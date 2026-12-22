@@ -13,7 +13,7 @@ Asked for: a kid-friendly drawing web app for a pen display, also usable with mo
 - `web/public/stamp-*.svg` (**new**), `NOTICE`: Noto Emoji stamps.
 - `src/app/`: `pictures.py`, `worksheets.py` (**new**), a new first migration, settings (`PEN_*`, `record`), routes and commands (`pictures`, `answers`); `greet.py` removed.
 - `web/tests/`, `tests/`, `web/strata-visual.config.ts` and baselines: rewritten for these screens.
-- `pyproject.toml`, `web/package.json`: **pinned to unreleased commits** of strata-python (`strata_python.ink`) and strata-react (`SketchPad`, moving from 2.x to 3.x); switch to releases once they are published.
+- `pyproject.toml`, `web/package.json`: strata-react `^3.0.2` (`SketchPad`, moving from 2.x to 3.x); strata-python **pinned to the merge commit** that adds `strata_python.ink`, to switch to a release once one is published.
 - README, AGENTS.md, `docs/`, `deploy/app.service`, test READMEs: describe this app.
 
 ## 2026-12-20

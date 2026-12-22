@@ -1096,7 +1096,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "strata-python", extras = ["db"], git = "https://github.com/jburnhams/strata-python?rev=c16ffe8f80aa060beae8c8fa2fb4f9d261211c59" },
+    { name = "strata-python", extras = ["db"], git = "https://github.com/jburnhams/strata-python?rev=41450497a2e3a40a6b26d9868d36ba9ee2b61ee7" },
     { name = "tzdata", marker = "sys_platform == 'win32'" },
 ]
 
@@ -1104,13 +1104,13 @@ requires-dist = [
 dev = [
     { name = "diff-cover", specifier = ">=9" },
     { name = "hypothesis", specifier = ">=6" },
-    { name = "strata-python", extras = ["dev"], git = "https://github.com/jburnhams/strata-python?rev=c16ffe8f80aa060beae8c8fa2fb4f9d261211c59" },
+    { name = "strata-python", extras = ["dev"], git = "https://github.com/jburnhams/strata-python?rev=41450497a2e3a40a6b26d9868d36ba9ee2b61ee7" },
 ]
 
 [[package]]
 name = "strata-python"
-version = "1.0.18"
-source = { git = "https://github.com/jburnhams/strata-python?rev=c16ffe8f80aa060beae8c8fa2fb4f9d261211c59#c16ffe8f80aa060beae8c8fa2fb4f9d261211c59" }
+version = "1.0.20"
+source = { git = "https://github.com/jburnhams/strata-python?rev=41450497a2e3a40a6b26d9868d36ba9ee2b61ee7#41450497a2e3a40a6b26d9868d36ba9ee2b61ee7" }
 dependencies = [
     { name = "fastapi" },
     { name = "pydantic" },

@@ -5,4 +5,4 @@
 - [ ] Try it on the real pen display and iPhone: feel, palm rejection, pen eraser end, buttons.
 - [ ] Record real children's strokes (kept out of the repo) and tune each part's tolerances against them.
 - [ ] Trace parts, more worksheets, and worksheets read from a curriculum export.
-- [ ] Use released strata-python and strata-react in place of the pinned commits.
+- [ ] Use a released strata-python in place of the pinned commit (strata-react is on its release).
