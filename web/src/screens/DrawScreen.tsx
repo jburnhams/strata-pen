@@ -17,7 +17,9 @@ import {
   Rainbow,
   Redo2,
   Settings,
+  Sparkles,
   Stamp,
+  Type,
   Undo2,
 } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
@@ -191,6 +193,14 @@ function DrawingBoard() {
           <ButtonLink to="/exercises" variant="ghost">
             <PenTool aria-hidden className="size-4" />
             <span className="sr-only md:not-sr-only">Trace and colour</span>
+          </ButtonLink>
+          <ButtonLink to="/guess" variant="ghost">
+            <Sparkles aria-hidden className="size-4" />
+            <span className="sr-only md:not-sr-only">Guess</span>
+          </ButtonLink>
+          <ButtonLink to="/write" variant="ghost">
+            <Type aria-hidden className="size-4" />
+            <span className="sr-only md:not-sr-only">Write</span>
           </ButtonLink>
           <ButtonLink to="/settings" variant="ghost">
             <Settings aria-hidden className="size-4" />

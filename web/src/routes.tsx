@@ -8,16 +8,20 @@
 import type { RouteObject } from 'react-router'
 import { DrawScreen } from './screens/DrawScreen'
 import { ExercisesScreen } from './screens/ExercisesScreen'
+import { GuessScreen } from './screens/GuessScreen'
 import { Layout } from './screens/Layout'
 import { NotFoundScreen } from './screens/NotFoundScreen'
 import { PicturesScreen } from './screens/PicturesScreen'
 import { SettingsScreen } from './screens/SettingsScreen'
 import { SystemScreen } from './screens/SystemScreen'
 import { WorksheetScreen } from './screens/WorksheetScreen'
+import { WriteScreen } from './screens/WriteScreen'
 
 export const routes: RouteObject[] = [
   // The sheet has the whole window, so it is outside the app frame.
   { path: '/', element: <DrawScreen /> },
+  { path: '/guess', element: <GuessScreen /> },
+  { path: '/write', element: <WriteScreen /> },
   {
     element: <Layout />,
     children: [

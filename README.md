@@ -22,6 +22,8 @@ The app has no login: use `--host 0.0.0.0` only on a network you trust.
 
 A Kamvas is a second screen with a pen: open the app in Chrome or Edge on that screen and press F11. On Windows, turn off "press and hold for right-click" for the pen if a held pen opens a menu.
 
+`/guess` is a drawing guessing game and `/write` reads printed letters and numbers, both in the browser ([how](docs/overview.md#guessing-and-reading)).
+
 Other commands: `uv run app doctor`, `uv run app pictures`, `uv run app answers` (kept worksheet answers, marked again), `uv run app set record off` (stop keeping answers).
 
 Pictures and answers are kept in `~/.pen/pen.db` unless `STRATA_DB_URL` or `PEN_DATABASE_URL` names a database. For hot reload, run `./app serve` and `cd web && npm run dev` in two terminals.

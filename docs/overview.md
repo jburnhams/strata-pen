@@ -12,6 +12,14 @@ A drawing app a child can use alone, on a pen display first, and with a mouse or
 | Replaying and marking a worksheet (`strata_python.pen_canvas`) | strata-python | any server can mark an answer |
 | Screens, paint box, worksheet scenes, what is kept | this repo | this app's own |
 
+## Guessing and reading
+
+`/guess` guesses what is being drawn after every line; `/write` reads printed letters or numbers. Both run in the browser (`web/src/recognise/`): no inference library, no server call, nothing kept or sent. Each model is a three-layer convolutional network of about 170,000 weights, trained by `tools/train_recognisers.py` on a 32×32 picture of the strokes, so stroke order and speed are not used.
+
+- The guesser knows 40 things and is trained on finished and half-finished [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) drawings (Google, CC BY 4.0). It has no "something else": below a 20% best chance it says it does not know, and an unfamiliar drawing can still get a confident wrong guess.
+- The reader reports what was written: each character alone, from its shape and its place on the lines, with no dictionary. It is trained on distorted copies of the letter shapes in `tools/letter_shapes.py` and on the 40 training writers of [UJIpenchars2](https://archive.ics.uci.edu/dataset/177) (CC BY 4.0). On that set's other 20 writers it got 87% of single characters and 63% of words composed from them exactly right (78% ignoring capitals). Those writers are adults: how well it reads a real child is **not yet measured**. Joined-up writing and letters that touch are not split.
+- The research brief's first choice for words, the [Xournal++ online HTR model](https://huggingface.co/PellelNitram/xournalpp-htr-online-htr) (MIT weights, trained on IAM-OnDB, which is for non-commercial research only), is not used. On the same test writers it got 67% of words but 37% of single characters, and is 3.8 MB against about 215 KB.
+
 ## Ink
 
 Native pointer events outside React; `pointerrawupdate`, coalesced and predicted samples where the browser has them; a desynchronized top canvas for the line being drawn; the browser's Ink API where present. A finger is ignored while a pen is near.

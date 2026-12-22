@@ -45,6 +45,8 @@ export default defineVisualConfig({
           },
         },
       },
+      { name: 'guess', path: '/guess' },
+      { name: 'write', path: '/write' },
       { name: 'pictures', path: '/pictures' },
       { name: 'worksheet', path: '/worksheet' },
       { name: 'exercises', path: '/exercises', states: { trace: [], colour: { path: '/exercises?exercise=house' } } },
