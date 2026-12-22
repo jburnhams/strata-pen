@@ -49,6 +49,7 @@ export default defineVisualConfig({
       { name: 'write', path: '/write' },
       { name: 'pictures', path: '/pictures' },
       { name: 'worksheet', path: '/worksheet' },
+      { name: 'exercises', path: '/exercises', states: { trace: [], colour: { path: '/exercises?exercise=house' } } },
       { name: 'system', path: '/system' },
       { name: 'settings', path: '/settings', states: { general: [], appearance: { path: '/settings?tab=appearance' } } },
     ],

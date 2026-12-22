@@ -7,6 +7,7 @@
 // and anything a person would link to (sort, tab, page) lives in the URL's search.
 import type { RouteObject } from 'react-router'
 import { DrawScreen } from './screens/DrawScreen'
+import { ExercisesScreen } from './screens/ExercisesScreen'
 import { GuessScreen } from './screens/GuessScreen'
 import { Layout } from './screens/Layout'
 import { NotFoundScreen } from './screens/NotFoundScreen'
@@ -26,6 +27,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: 'pictures', element: <PicturesScreen /> },
       { path: 'worksheet', element: <WorksheetScreen /> },
+      { path: 'exercises', element: <ExercisesScreen /> },
       { path: 'system', element: <SystemScreen /> },
       { path: 'settings', element: <SettingsScreen /> },
       { path: '*', element: <NotFoundScreen /> },

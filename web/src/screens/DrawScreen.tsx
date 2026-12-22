@@ -12,6 +12,7 @@ import {
   ListChecks,
   Paintbrush,
   PenLine,
+  PenTool,
   Pencil,
   Rainbow,
   Redo2,
@@ -188,6 +189,10 @@ function DrawingBoard() {
           <ButtonLink to="/worksheet" variant="ghost">
             <ListChecks aria-hidden className="size-4" />
             <span className="sr-only md:not-sr-only">Worksheet</span>
+          </ButtonLink>
+          <ButtonLink to="/exercises" variant="ghost">
+            <PenTool aria-hidden className="size-4" />
+            <span className="sr-only md:not-sr-only">Trace and colour</span>
           </ButtonLink>
           <ButtonLink to="/guess" variant="ghost">
             <Sparkles aria-hidden className="size-4" />

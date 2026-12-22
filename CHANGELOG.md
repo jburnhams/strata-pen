@@ -11,6 +11,12 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - `web/tests/unit/recognise.test.ts`, `web/tests/integration/RecogniseScreens.test.tsx`, `web/stories/recognise.stories.tsx` (**new**), `web/strata-visual.config.ts`, baselines.
 - `docs/overview.md`, `docs/implementation-plan.md`, `README.md`, `NOTICE` (Quick, Draw! CC BY 4.0).
 
+**Tracing and colouring-in exercises.** Asked for: tracing and colouring exercises, scoring how closely a line follows a shape and how well colour stays inside, keeping every raw sample.
+- **new** `src/app/exercises.py`, `tests/unit/test_exercises.py`: eight sheets and `GET /api/exercises`; answers go to the worksheet's marking route.
+- `src/app/worksheets.py`, `models.py`, **new** `migrations/20261222_066e570c40bd_answers_keep_their_raw_recording.py`: the raw recording is kept with each answer (while recording is on), and results carry their scores. Each sheet says its `kind` (worksheet, trace or colour), which picks its icon.
+- `web/src/screens/ExercisesScreen.tsx` (**new**), `web/src/draw/Sheet.tsx` (**new**, moved out of `WorksheetScreen.tsx`), `routes.tsx`, `Layout.tsx`, `DrawScreen.tsx`, mocks, stories, tests and baselines.
+- `pyproject.toml`, `web/package.json`: strata-react 3.2.0; strata-python pinned to the `main` commit of strata-python#303 until it is released.
+
 **The worksheet sets its own tolerances.** Jonathan asked for variable tolerances in the pen canvas; the library has them, and this sheet uses them.
 - `src/app/worksheets.py`: a retraced stick counts once, a ring may be drawn in pieces, the colour on top wins.
 - `tests/unit/test_worksheets.py`: each of those.
