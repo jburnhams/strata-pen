@@ -87,6 +87,15 @@ def _circle(key: str, kind: str, x: float, y: float, r: float) -> pen_canvas.Sce
     return pen_canvas.SceneObject(id=key, kind=kind, shape=[(round(a, 1), round(b, 1)) for a, b in shape])
 
 
+# Where this sheet is more or less forgiving than the library's defaults. First guesses: none has been tried on a child.
+# A stick gone over again, however late, is still one stick; a line struck across others is its own.
+STICKS = pen_canvas.Tolerances(merge_angle=25, merge_overlap=0.6, merge_ms=1e12)
+# The colour on top is the one the child sees.
+COLOURING = pen_canvas.Tolerances(overpaint=True)
+# A ring drawn in two or three goes is still a ring.
+RINGS = pen_canvas.Tolerances(ring_join=25)
+
+
 def _picnic() -> Sheet:
     art: list[Art] = []
     objects: list[pen_canvas.SceneObject] = []
@@ -121,15 +130,18 @@ def _picnic() -> Sheet:
         tools=["pen", "fill", "eraser"],
         inks=["black", "red", "green", "blue"],
         tasks=[
-            pen_canvas.PlaceTask(id="sticks", region="box", count=4),
+            pen_canvas.PlaceTask(id="sticks", region="box", count=4, tolerances=STICKS),
             # "ignore": a ring drawn tightly round a balloon would otherwise read as a balloon coloured by mistake.
             pen_canvas.ColourTask(
                 id="apples",
                 targets=[f"apple{i}" for i in range(1, 6)],
                 rule=pen_canvas.ColourRule(counts={"red": 2}),
                 others="ignore",
+                tolerances=COLOURING,
             ),
-            pen_canvas.SelectTask(id="balloon", targets=["small", "big", "middle"], correct=["big"], mark="ring"),
+            pen_canvas.SelectTask(
+                id="balloon", targets=["small", "big", "middle"], correct=["big"], mark="ring", tolerances=RINGS
+            ),
             pen_canvas.JoinTask(
                 id="groups",
                 left=[f"group-{n}" for n in names],

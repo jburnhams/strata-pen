@@ -77,3 +77,33 @@ def test_an_answer_too_large_to_keep_is_refused(client: TestClient):
     assert refused.status_code in (400, 422)
     with db.session() as s:
         assert worksheets.answers(s) == []
+
+
+def stroke(seq: int, points: list[tuple[float, float]], t: float, ink: str = "black") -> dict[str, Any]:
+    timed = [[x, y, i * 50] for i, (x, y) in enumerate(points)]
+    return {"seq": seq, "t": t, "type": "stroke", "pointer": "pen", "ink": ink, "points": timed}
+
+
+def marked(events: list[dict[str, Any]], task: str) -> pen_canvas.TaskResult:
+    response = answer(events)["response"]
+    return next(r for r in pen_canvas.interpret(PARAMS, response).tasks if r.id == task)
+
+
+def test_a_stick_gone_over_later_is_still_one_stick():
+    sticks = [stroke(i + 1, [(80 + 60 * i, 110), (80 + 60 * i, 220)], 1000 * i) for i in range(4)]
+    again = stroke(5, [(81, 112), (81, 218)], 600_000)
+    assert marked([*sticks, again], "sticks").passed
+
+
+def test_a_ring_drawn_in_two_goes_counts():
+    big = [(210, 340), (290, 420), (210, 500)]
+    events = [stroke(1, big, 0), stroke(2, [(210, 340), (130, 420), (208, 498)], 60_000)]
+    assert marked(events, "balloon").passed
+
+
+def test_the_colour_on_top_wins():
+    apples = [{"seq": i, "t": i, "type": "fill", "object": f"apple{i}", "ink": "red"} for i in (1, 2)]
+    under = [stroke(10 + i, [(720, y), (780, y)], 100_000 + i, "red") for i, y in enumerate(range(130, 200, 12))]
+    over = [stroke(30 + i, [(720, y), (780, y)], 200_000 + i, "green") for i, y in enumerate(range(130, 200, 12))]
+    assert marked([*apples, *under], "apples").reason == "wrong_count"
+    assert marked([*apples, *under, *over], "apples").passed

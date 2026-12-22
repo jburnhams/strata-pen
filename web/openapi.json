@@ -65,7 +65,7 @@
     "type": "object"
    },
    "Brush": {
-    "description": "How a stroke looks, as strata-react's `Brush` sends it.",
+    "description": "How a stroke looks.",
     "properties": {
      "blend": {
       "anyOf": [
@@ -163,7 +163,7 @@
     "type": "object"
    },
    "Drawing": {
-    "description": "A drawing as the page holds it: its coordinate space and its strokes, bottom first.",
+    "description": "A drawing: its coordinate space and its strokes, bottom first.",
     "properties": {
      "height": {
       "exclusiveMinimum": 0.0,

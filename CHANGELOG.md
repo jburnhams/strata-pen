@@ -4,6 +4,12 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-22
 
+**The worksheet sets its own tolerances.** Jonathan asked for variable tolerances in the pen canvas; the library has them, and this sheet uses them.
+- `src/app/worksheets.py`: a retraced stick counts once, a ring may be drawn in pieces, the colour on top wins.
+- `tests/unit/test_worksheets.py`: each of those.
+- `src/app/drawing.py` (**new**): the free-drawing models, which came from `strata_python.ink`; that module is gone. Same fields, so stored pictures and the API are unchanged.
+- `pyproject.toml`, `uv.lock`: the strata-python commit with `Tolerances`. `docs/overview.md` no longer says they are fixed.
+
 **The worksheet uses the libraries' `PenCanvas`.** Jonathan asked to see whether the new pen canvas could replace or merge with the app's own worksheet code; it could.
 - `src/app/worksheets.py`: the picnic sheet as `strata_python.pen_canvas` parameters; marks an event log; the answer kept is that log (no schema change; older rows are not re-marked).
 - `web/src/screens/WorksheetScreen.tsx`: `PenCanvas` (colour by tapping, rubber, undo, clear) in place of the screen's own tools; `draw/Scene.tsx` draws only the print that is not an object; `draw/playback.ts` plays the event log.

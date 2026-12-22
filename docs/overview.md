@@ -20,7 +20,7 @@ Native pointer events outside React; `pointerrawupdate`, coalesced and predicted
 
 `src/app/worksheets.py` declares each sheet as `strata_python.pen_canvas` parameters (the objects, regions and a rule per task) plus the print that is not an object (drawn by `web/src/draw/Scene.tsx`). strata-react's `PenCanvas` draws, colours and rubs out, and sends its event log; the server replays and marks it, and the browser never gets a rule. Answers are stored with their events (setting `record`), so they can be replayed and re-marked when the library's rules change (`app answers`). Answers from before the event log are kept in the table but not re-marked.
 
-The library's tolerances are fixed, not set per sheet, and have only been tried on made-up strokes. They need checking against real recorded ones before a mark is trusted.
+How forgiving each task is comes from `pen_canvas.Tolerances`, set beside the sheet in `worksheets.py`; every value has only been tried on made-up strokes. They need checking against real recorded ones before a mark is trusted.
 
 Scenes are this app's own. Published schemes' pictures are copyrighted and stay out of the repository.
 

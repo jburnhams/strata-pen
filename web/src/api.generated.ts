@@ -169,7 +169,7 @@ export interface components {
         };
         /**
          * Brush
-         * @description How a stroke looks, as strata-react's `Brush` sends it.
+         * @description How a stroke looks.
          */
         Brush: {
             /** Blend */
@@ -218,7 +218,7 @@ export interface components {
         };
         /**
          * Drawing
-         * @description A drawing as the page holds it: its coordinate space and its strokes, bottom first.
+         * @description A drawing: its coordinate space and its strokes, bottom first.
          */
         Drawing: {
             /** Height */

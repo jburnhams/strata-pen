@@ -3,9 +3,9 @@ import json
 from pathlib import Path
 
 import pytest
-from strata_python.ink import Drawing
 
 from app import cli, db, pictures, worksheets
+from app.drawing import Drawing
 from app.server import app as server_app
 
 
