@@ -37,6 +37,7 @@ export const paths = {
   worksheets: '/api/worksheets',
   exercises: '/api/exercises',
   answers: '/api/worksheets/:id/answers',
+  guess: '/api/guess',
 } as const
 
 const summary = ({ id, thumbnail, updated }: PictureOut) => ({ id, thumbnail, updated })
@@ -50,6 +51,8 @@ async function keep(request: Request, id: number) {
 }
 
 export const handlers = [
+  // No second opinion, as a server that has not fetched its model yet answers.
+  http.post(at(paths.guess), () => HttpResponse.json({ scores: null })),
   http.get(at(paths.health), () => HttpResponse.json({ ok: true, version: systemStatus.version, commit: systemStatus.commit })),
   http.get(at(paths.system), () => HttpResponse.json({ ...systemStatus, pictures: mock.pictures.length })),
   http.get(at(paths.settings), () => HttpResponse.json(mock.settings)),

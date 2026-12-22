@@ -1,5 +1,5 @@
 // The one question: "How is the app set up, and how do I change it?" Two tabs whose choice lives in the URL:
-// whether worksheet answers are kept, and light or dark.
+// whether worksheet answers are kept and the server helps guess, and light or dark.
 import { useQueryClient } from '@tanstack/react-query'
 import { type FormEvent, useState } from 'react'
 import {
@@ -61,9 +61,10 @@ function FormSkeleton() {
 export function SettingsForm({ current }: { current: Settings }) {
   const queryClient = useQueryClient()
   const [record, setRecord] = useState(current.record)
+  const [second, setSecond] = useState(current.second_opinion)
 
   const save = useAsyncAction(async () => {
-    await api.put('/api/settings', { json: { record } })
+    await api.put('/api/settings', { json: { record, second_opinion: second } })
     await queryClient.invalidateQueries({ queryKey: keys.settings })
   })
 
@@ -82,6 +83,16 @@ export function SettingsForm({ current }: { current: Settings }) {
         choices={[
           { value: 'on', label: 'Keep them', detail: 'Every line and its timing stays on this computer, to play back or mark again.' },
           { value: 'off', label: 'Do not keep them', detail: 'The sheet is marked and then forgotten.' },
+        ]}
+      />
+      <ChoiceGroup
+        legend="Guessing game"
+        name="second_opinion"
+        value={second}
+        onChange={v => setSecond(v as Settings['second_opinion'])}
+        choices={[
+          { value: 'on', label: 'Second opinion', detail: 'This computer also guesses, with a 22 MB model it fetches once.' },
+          { value: 'off', label: 'Browser only', detail: 'Drawings stay in the browser.' },
         ]}
       />
       <div className="flex flex-wrap items-center gap-3">

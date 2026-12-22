@@ -10,7 +10,7 @@ describe('Settings', () => {
     await user.click(screen.getByRole('radio', { name: /^Do not keep them/ }))
     await user.click(screen.getByRole('button', { name: 'Save settings' }))
     expect(await screen.findByText('Saved', { selector: '[role=status]' })).toBeInTheDocument()
-    expect(mock.settings).toEqual({ record: 'off' })
+    expect(mock.settings).toEqual({ record: 'off', second_opinion: 'on' })
   })
 
   it('says what happened when saving fails', async () => {
