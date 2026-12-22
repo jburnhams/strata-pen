@@ -24,6 +24,12 @@ How forgiving each task is comes from `pen_canvas.Tolerances`, set beside the sh
 
 Scenes are this app's own. Published schemes' pictures are copyrighted and stay out of the repository.
 
+## Tracing and colouring in
+
+`src/app/exercises.py` declares the sheets: a trace is a `TraceTask` over grey guide lines, scored on how much of the line was followed and how much ink stayed on it; colouring in is a `ShadeTask` drawn with a wide crayon, scored on how full the shape is and how much ink stayed inside. The shapes are this app's own and every tolerance has only been tried on made-up strokes.
+
+Each answer, worksheet or exercise, is kept with the raw `strata.ink` recording (every sample with pressure and tilt, cancelled contacts, undo; strata-react `createInkRecorder`, read by `strata_python.ink_recording`), so tolerances can be tuned on real attempts and later activities (guided letters) can reuse them.
+
 ## The app
 
 - `src/app/`: `server/app.py` (routes), `pictures.py`, `worksheets.py`, `models.py` + `migrations/`, `settings.py`, `cli.py`; everything shared is [strata-python](https://github.com/jburnhams/strata-python).

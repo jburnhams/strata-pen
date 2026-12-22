@@ -1,5 +1,6 @@
 // Sample data for the mock server (handlers.ts): the same records answer the unit and integration tests,
 // every Storybook story and the visual suite's screenshots. Dates are fixed, so screenshots do not change.
+import exercisesJson from './exercises.json'
 import worksheetJson from './worksheet.json'
 import type { PictureOut, Settings, SystemStatus, Worksheet } from '../api'
 
@@ -87,3 +88,6 @@ export const systemStatus: SystemStatus = {
 
 /** The same server with its disk past the "nearly full" threshold. */
 export const systemNearlyFull: SystemStatus = { ...systemStatus, home_bytes: 2.4 * GB, folders: home(512 * GB, 20 * GB) }
+
+/** As the server sends them (`GET /api/exercises`, from src/app/exercises.py): a trace and a colouring. */
+export const exercises = exercisesJson as Worksheet[]

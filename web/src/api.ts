@@ -28,6 +28,7 @@ export const keys = {
   settings: ['settings'],
   pictures: ['pictures'],
   worksheets: ['worksheets'],
+  exercises: ['exercises'],
 } as const
 
 /** A drawing as the server sends it, as strata-react holds it: the server writes absent fields as null. */

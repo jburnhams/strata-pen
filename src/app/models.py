@@ -44,3 +44,5 @@ class Answer(Base):
     events: Mapped[str] = mapped_column(Text)
     results: Mapped[str] = mapped_column(Text)  # as marked at the time, to compare with a later marking
     created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True))
+    # The raw `strata.ink` recording (every sample, pressure, tilt, undo): what tolerances are tuned against.
+    recording: Mapped[str | None] = mapped_column(Text, default=None)

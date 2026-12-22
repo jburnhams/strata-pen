@@ -3,6 +3,18 @@
   "schemas": {
    "AnswerIn": {
     "properties": {
+     "recording": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Recording"
+     },
      "response": {
       "additionalProperties": true,
       "title": "Response",
@@ -295,6 +307,25 @@
     "title": "Marked",
     "type": "object"
    },
+   "Measure": {
+    "description": "One thing a tracing or colouring is scored on, as a share of 1.",
+    "properties": {
+     "label": {
+      "title": "Label",
+      "type": "string"
+     },
+     "share": {
+      "title": "Share",
+      "type": "number"
+     }
+    },
+    "required": [
+     "label",
+     "share"
+    ],
+    "title": "Measure",
+    "type": "object"
+   },
    "PenSettings": {
     "properties": {
      "record": {
@@ -407,6 +438,13 @@
       "title": "Correct",
       "type": "boolean"
      },
+     "measures": {
+      "items": {
+       "$ref": "#/components/schemas/Measure"
+      },
+      "title": "Measures",
+      "type": "array"
+     },
      "part": {
       "title": "Part",
       "type": "string"
@@ -426,7 +464,8 @@
     "required": [
      "part",
      "correct",
-     "reason"
+     "reason",
+     "measures"
     ],
     "title": "Result",
     "type": "object"
@@ -705,6 +744,28 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/exercises": {
+   "get": {
+    "operationId": "get_exercises_api_exercises_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/WorksheetOut"
+         },
+         "title": "Response Get Exercises Api Exercises Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Get Exercises"
+   }
+  },
   "/api/health": {
    "get": {
     "operationId": "get_health_api_health_get",

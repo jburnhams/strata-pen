@@ -3,6 +3,23 @@
 // regenerate with `strata-api-types <schema> -o <this file>`; CI runs it with --check.
 
 export interface paths {
+    "/api/exercises": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Exercises */
+        get: operations["get_exercises_api_exercises_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -132,6 +149,10 @@ export interface components {
     schemas: {
         /** AnswerIn */
         AnswerIn: {
+            /** Recording */
+            recording?: {
+                [key: string]: unknown;
+            } | null;
             /** Response */
             response: {
                 [key: string]: unknown;
@@ -260,6 +281,16 @@ export interface components {
             /** Results */
             results: components["schemas"]["Result"][];
         };
+        /**
+         * Measure
+         * @description One thing a tracing or colouring is scored on, as a share of 1.
+         */
+        Measure: {
+            /** Label */
+            label: string;
+            /** Share */
+            share: number;
+        };
         /** PenSettings */
         PenSettings: {
             /**
@@ -310,6 +341,8 @@ export interface components {
         Result: {
             /** Correct */
             correct: boolean;
+            /** Measures */
+            measures: components["schemas"]["Measure"][];
             /** Part */
             part: string;
             /** Reason */
@@ -414,6 +447,26 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    get_exercises_api_exercises_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorksheetOut"][];
+                };
+            };
+        };
+    };
     get_health_api_health_get: {
         parameters: {
             query?: never;

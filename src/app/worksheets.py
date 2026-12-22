@@ -11,17 +11,20 @@ import json
 import math
 from typing import Any, Literal
 
-from pydantic import BaseModel, TypeAdapter, field_validator
+from pydantic import BaseModel, Field, TypeAdapter, field_validator
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 from strata_python import pen_canvas
 from strata_python.contracts import ApiModel
+from strata_python.ink_recording import InkRecording
 
 from app import settings
 from app.models import Answer
 
 # What `PenCanvas` will record at most. Checked here too, as the whole response is kept, unknown keys and all.
 MAX_RESPONSE_BYTES = 1_000_000
+# The raw recording is every sample the pen gave: a few minutes of a fast pen.
+MAX_RECORDING_BYTES = 4_000_000
 
 
 class Art(ApiModel):
@@ -50,10 +53,27 @@ class WorksheetOut(ApiModel):
     stimulus: dict[str, Any]  # strata-react's `PenCanvasStimulus`
 
 
+class Measure(ApiModel):
+    """One thing a tracing or colouring is scored on, as a share of 1."""
+
+    label: str
+    share: float
+
+
+# The facts `pen_canvas` gives that a person is told, in the words they are told in.
+MEASURES = {
+    "trace": {"precision": "Stayed on the line", "coverage": "Went all the way"},
+    "shade": {"inside": "Stayed inside", "coverage": "Filled in"},
+}
+
+
 class Result(ApiModel):
     part: str
     correct: bool
     reason: str | None
+    measures: list[Measure] = Field(
+        default_factory=list[Measure]
+    )  # none for tasks that are only right or wrong, and on answers kept before this
 
 
 class Marked(ApiModel):
@@ -64,6 +84,7 @@ class Marked(ApiModel):
 
 
 class AnswerIn(BaseModel):
+    recording: dict[str, Any] | None = None  # the raw `strata.ink` recording, kept with the answer
     response: dict[str, Any]  # PenCanvas's `canvas` response: every event, rubbed-out lines included
 
     @field_validator("response")
@@ -72,6 +93,15 @@ class AnswerIn(BaseModel):
         if len(json.dumps(response, separators=(",", ":"))) > MAX_RESPONSE_BYTES:
             raise ValueError("the answer is too large")
         return response
+
+    @field_validator("recording")
+    @classmethod
+    def _readable(cls, recording: dict[str, Any] | None) -> dict[str, Any] | None:
+        if recording is not None:
+            if len(json.dumps(recording, separators=(",", ":"))) > MAX_RECORDING_BYTES:
+                raise ValueError("the recording is too large")
+            InkRecording.model_validate(recording)
+        return recording
 
 
 class Sheet:
@@ -162,7 +192,7 @@ def _picnic() -> Sheet:
 SHEETS: dict[str, Sheet] = {s.id: s for s in [_picnic()]}
 
 
-def everything() -> list[WorksheetOut]:
+def everything(sheets: dict[str, Sheet] | None = None) -> list[WorksheetOut]:
     return [
         WorksheetOut(
             id=s.id,
@@ -171,20 +201,36 @@ def everything() -> list[WorksheetOut]:
             questions=s.questions,
             stimulus=pen_canvas.stimulus(s.params),
         )
-        for s in SHEETS.values()
+        for s in (SHEETS if sheets is None else sheets).values()
     ]
 
 
 def sheet(worksheet_id: str) -> Sheet:
-    if worksheet_id not in SHEETS:
+    # Imported here: the exercises are built from this module's `Sheet`.
+    from app.exercises import EXERCISES
+
+    found = SHEETS.get(worksheet_id) or EXERCISES.get(worksheet_id)
+    if found is None:
         raise KeyError(f"There is no worksheet {worksheet_id}.")
-    return SHEETS[worksheet_id]
+    return found
 
 
 def _score(worksheet_id: str, response: dict[str, Any]) -> list[Result]:
     """Raises `pen_canvas.InkError` (a ValueError, so a 400) for a response that cannot be read."""
     tasks = pen_canvas.interpret(sheet(worksheet_id).params, response).tasks
-    return [Result(part=t.id, correct=t.passed, reason=t.reason) for t in tasks]
+    return [
+        Result(
+            part=t.id,
+            correct=t.passed,
+            reason=t.reason,
+            measures=[
+                Measure(label=label, share=t.facts[fact])
+                for fact, label in MEASURES.get(t.type, {}).items()
+                if fact in t.facts
+            ],
+        )
+        for t in tasks
+    ]
 
 
 def mark(db: Session, worksheet_id: str, answer: AnswerIn) -> Marked:
@@ -198,6 +244,7 @@ def mark(db: Session, worksheet_id: str, answer: AnswerIn) -> Marked:
             worksheet=worksheet_id,
             drawing="",  # held a stroke list before the event log; a row that has one is not re-marked
             events=json.dumps(answer.response),
+            recording=None if answer.recording is None else json.dumps(answer.recording, separators=(",", ":")),
             results=TypeAdapter(list[Result]).dump_json(results).decode(),
             created=datetime.datetime.now(datetime.UTC),
         )

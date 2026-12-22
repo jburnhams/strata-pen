@@ -8,7 +8,7 @@
 // `states: { error: [picturesError] }` in the visual config.
 import { delay, HttpResponse, http } from 'msw'
 import type { Marked, PictureOut, Settings } from '../api'
-import { defaultSettings, pictures, systemNearlyFull as nearlyFull, systemStatus, worksheet } from './fixtures'
+import { defaultSettings, exercises, pictures, systemNearlyFull as nearlyFull, systemStatus, worksheet } from './fixtures'
 
 /** What the mock server holds. Writes change it, so a test can keep a picture and see it listed. */
 export const mock = {
@@ -35,6 +35,7 @@ export const paths = {
   pictures: '/api/pictures',
   picture: '/api/pictures/:id',
   worksheets: '/api/worksheets',
+  exercises: '/api/exercises',
   answers: '/api/worksheets/:id/answers',
 } as const
 
@@ -72,6 +73,7 @@ export const handlers = [
     return HttpResponse.json(summary(found))
   }),
   http.get(at(paths.worksheets), () => HttpResponse.json([worksheet])),
+  http.get(at(paths.exercises), () => HttpResponse.json(exercises)),
   http.post(at(paths.answers), async ({ request }) => {
     mock.answers.push(await request.json())
     // A fixed marking, some right and some not: the server's own marking is tested in Python.
@@ -80,10 +82,10 @@ export const handlers = [
       message: 'Count the red ones again.',
       highlight: ['apple1'],
       results: [
-        { part: 'sticks', correct: true, reason: null },
-        { part: 'apples', correct: false, reason: 'wrong_count' },
-        { part: 'balloon', correct: false, reason: 'empty' },
-        { part: 'groups', correct: false, reason: 'missing' },
+        { part: 'sticks', correct: true, reason: null, measures: [] },
+        { part: 'apples', correct: false, reason: 'wrong_count', measures: [] },
+        { part: 'balloon', correct: false, reason: 'empty', measures: [] },
+        { part: 'groups', correct: false, reason: 'missing', measures: [] },
       ],
     }
     return HttpResponse.json(marked)
@@ -100,6 +102,7 @@ export const keepFails = http.post(at(paths.pictures), down)
 export const changeFails = http.put(at(paths.picture), down)
 export const removeFails = http.delete(at(paths.picture), down)
 export const worksheetsError = http.get(at(paths.worksheets), down)
+export const exercisesError = http.get(at(paths.exercises), down)
 export const checkFails = http.post(at(paths.answers), down)
 
 export const systemLoading = http.get(at(paths.system), () => delay('infinite'))
@@ -120,6 +123,6 @@ export const checkAllRight = http.post(at(paths.answers), () =>
     answer_id: 1,
     message: 'Well done.',
     highlight: [],
-    results: ['sticks', 'apples', 'balloon', 'groups'].map(part => ({ part, correct: true, reason: null })),
+    results: ['sticks', 'apples', 'balloon', 'groups'].map(part => ({ part, correct: true, reason: null, measures: [] })),
   } satisfies Marked),
 )
