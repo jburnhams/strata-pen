@@ -1,10 +1,22 @@
 // The one question: "What am I drawing?" The child draws and the app guesses after every line, changing its
-// mind as the picture grows. It is a game, not a mark: nothing is kept, and it may be wrong out loud. The lines go
-// only to this app's own server, for its second opinion.
+// mind as the picture grows. It is a game, not a mark, and it may be wrong out loud. The lines go only to this
+// app's own server: for its second opinion, and to be kept with the guesses (unless recording is off).
 import { Eraser, Images, Palette, Undo2 } from 'lucide-react'
 import { useMemo } from 'react'
-import { Button, ButtonLink, DataView, EmptyState, IconButton, SketchPad, Skeleton, useCommands, useDrawing } from 'strata-react'
+import {
+  Button,
+  ButtonLink,
+  DataView,
+  type Drawing,
+  EmptyState,
+  IconButton,
+  SketchPad,
+  Skeleton,
+  useCommands,
+  useDrawing,
+} from 'strata-react'
 import { brushFor } from '../draw/paint'
+import { kept, useKeep } from '../keep'
 import type { Guesser } from '../recognise/guesser'
 import type { Ink } from '../recognise/raster'
 import { Things } from '../recognise/Things'
@@ -48,7 +60,7 @@ export function GuessScreen() {
       >
         {loaded => (
           <div className="grid justify-items-center">
-            <Guesses guesser={loaded} ink={ink} />
+            <Guesses guesser={loaded} drawing={state.drawing} ink={ink} />
             <Things labels={loaded.labels} />
           </div>
         )}
@@ -60,8 +72,13 @@ export function GuessScreen() {
   )
 }
 
-function Guesses({ guesser, ink }: { guesser: Guesser; ink: Ink }) {
+function Guesses({ guesser, drawing, ink }: { guesser: Guesser; drawing: Drawing; ink: Ink }) {
   const guesses = useGuesses(guesser, ink)
+  const first = drawing.strokes[0]
+  useKeep(
+    first && `guess-${first.id}`,
+    first ? { kind: 'guess', drawing: kept(drawing), outcome: (guesses ?? []).slice(0, 3).map(g => g.label) } : null,
+  )
   const said = guesses && say(guesses.slice(0, 3))
   return (
     <div role="status" className="grid min-h-16 content-center justify-items-center text-center">

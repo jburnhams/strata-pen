@@ -4,6 +4,10 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 
 ## 2026-12-22
 
+**Every sitting is kept in the database.** Jonathan asked for all sessions to be persisted in the shared database.
+- Drawings, guessing games (with the guesses), writing (with what was read) and sheets not yet marked are kept from the first line, without Keep or Done; `record` off keeps none of them. The guessing game's "nothing is kept" no longer holds.
+- **new** `src/app/sittings.py`, `web/src/keep.ts`, the `sessions` table and its migration, `tests/unit/test_sittings.py`; `models.py`, `server/app.py` (`PUT /api/sessions/{key}`), the draw, guess, write and settings screens, `draw/Sheet.tsx`, the mock server and web tests; settings screen baselines; `docs/overview.md`, `README.md`, `AGENTS.md`.
+
 **The guessing game knows 345 things, lists them, and can get a second opinion.** Jonathan asked for a better recogniser that stays small in the browser, a server option that does not need the GPU, and a list of what it can recognise.
 - The guesser's weights (`web/src/recognise/models/drawings.json` and its sample) are now trained on a GPU on 5,000 drawings a thing for 20 epochs. On children's drawings its first guess is right 33% of the time among 345 things and 57% among 40 (the earlier stand-in: 28% and 53%). `docs/overview.md` updated; this corrects its earlier figures.
 - Review fixes: "Browser only" now sends no drawing to the server (`useGuesses.ts`, it read the setting nowhere); captured drawings' copies are seeded from the job, not per pool worker (`tools/train_recognisers.py`); a drawing is capped at 20,000 points in all (`second_opinion.py`); a crashed guessing worker fails what was waiting and is replaced (`guesser.ts`); more plural names are worded "some" (`say.ts`); tests for each.

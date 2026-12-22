@@ -582,6 +582,74 @@
     "title": "ServiceStatus",
     "type": "object"
    },
+   "SittingIn": {
+    "properties": {
+     "context": {
+      "default": "",
+      "maxLength": 64,
+      "title": "Context",
+      "type": "string"
+     },
+     "drawing": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Drawing"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "kind": {
+      "enum": [
+       "draw",
+       "guess",
+       "write",
+       "sheet"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "outcome": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 200,
+      "title": "Outcome",
+      "type": "array"
+     },
+     "response": {
+      "anyOf": [
+       {
+        "additionalProperties": true,
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Response"
+     }
+    },
+    "required": [
+     "kind"
+    ],
+    "title": "SittingIn",
+    "type": "object"
+   },
+   "SittingKept": {
+    "properties": {
+     "kept": {
+      "title": "Kept",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "kept"
+    ],
+    "title": "SittingKept",
+    "type": "object"
+   },
    "StrataPenSystemInfo": {
     "additionalProperties": true,
     "properties": {
@@ -1077,6 +1145,56 @@
      }
     },
     "summary": "Put Picture"
+   }
+  },
+  "/api/sessions/{key}": {
+   "put": {
+    "operationId": "put_session_api_sessions__key__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "maxLength": 64,
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SittingIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SittingKept"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Put Session"
    }
   },
   "/api/settings": {

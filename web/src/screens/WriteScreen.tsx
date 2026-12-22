@@ -7,6 +7,7 @@ import {
   Button,
   ButtonLink,
   DataView,
+  type Drawing,
   EmptyState,
   IconButton,
   SketchPad,
@@ -17,6 +18,7 @@ import {
   useSearchParam,
 } from 'strata-react'
 import { brushFor } from '../draw/paint'
+import { kept, useKeep } from '../keep'
 import { type Character, LINES, read, written } from '../recognise/letters'
 import type { Model } from '../recognise/model'
 import { type Ink } from '../recognise/raster'
@@ -60,7 +62,7 @@ export function WriteScreen() {
         skeleton={<Skeleton className="h-24 w-full" />}
         empty={<EmptyState title="No reader">The reading model is missing.</EmptyState>}
       >
-        {loaded => <Reading model={loaded} ink={ink} kind={kind} />}
+        {loaded => <Reading model={loaded} drawing={state.drawing} ink={ink} kind={kind} />}
       </DataView>
       <div className="min-h-0 flex-1 rounded-surface bg-muted">
         <SketchPad state={state} label="My writing" brush={BRUSH} fixedSize keepAllPoints underlay={<WritingLines />} />
@@ -82,8 +84,13 @@ function WritingLines() {
   )
 }
 
-function Reading({ model, ink, kind }: { model: Model; ink: Ink; kind: 'letters' | 'numbers' }) {
+function Reading({ model, drawing, ink, kind }: { model: Model; drawing: Drawing; ink: Ink; kind: 'letters' | 'numbers' }) {
   const found: Character[] = useMemo(() => read(model, ink, { kind, lines: LINES }), [model, ink, kind])
+  const first = drawing.strokes[0]
+  useKeep(
+    first && `write-${first.id}`,
+    first ? { kind: 'write', context: kind, drawing: kept(drawing), outcome: [written(found)].filter(Boolean) } : null,
+  )
   if (!found.length)
     return (
       <p role="status" className="min-h-24 type-body text-muted-foreground">

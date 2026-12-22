@@ -13,6 +13,7 @@ import {
   Status,
   useAsyncAction,
 } from 'strata-react'
+import { useKeep } from '../keep'
 import { api, type Marked, type Worksheet } from '../api'
 import { canvasAt, playbackLength } from './playback'
 import { Scene } from './Scene'
@@ -43,6 +44,13 @@ export function Sheet({ sheet }: { sheet: Worksheet }) {
     })
     if (lastSeq(sent) === lastSeq(latest.current)) setMarked(answer)
   })
+
+  // Kept as it goes, so a sheet left without Done is not lost. Named afresh for each go at it.
+  const [visit] = useState(() => `sheet-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`)
+  useKeep(
+    response?.events.length ? `${visit}-${attempt}` : undefined,
+    response?.events.length ? { kind: 'sheet', context: sheet.id, response: response as unknown as Record<string, unknown> } : null,
+  )
 
   const replay = useReplay(playing ? response : undefined, () => setPlaying(false))
   const right = marked?.results.filter(m => m.correct).length

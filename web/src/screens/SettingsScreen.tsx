@@ -76,13 +76,17 @@ export function SettingsForm({ current }: { current: Settings }) {
   return (
     <form onSubmit={onSubmit} noValidate className="grid max-w-xl gap-6">
       <ChoiceGroup
-        legend="Worksheet answers"
+        legend="What is drawn"
         name="record"
         value={record}
         onChange={v => setRecord(v as Settings['record'])}
         choices={[
-          { value: 'on', label: 'Keep them', detail: 'Every line and its timing stays on this computer, to play back or mark again.' },
-          { value: 'off', label: 'Do not keep them', detail: 'The sheet is marked and then forgotten.' },
+          {
+            value: 'on',
+            label: 'Keep them',
+            detail: 'Pictures, games, writing and worksheets stay on this computer, to play back or mark again.',
+          },
+          { value: 'off', label: 'Do not keep them', detail: 'Only pictures kept with Keep are saved.' },
         ]}
       />
       <ChoiceGroup

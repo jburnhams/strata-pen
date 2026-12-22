@@ -14,7 +14,7 @@ A drawing app a child can use alone, on a pen display first, and with a mouse or
 
 ## Guessing and reading
 
-`/guess` guesses what is being drawn after every line; `/write` reads printed letters or numbers. Both run in the browser (`web/src/recognise/`) with no inference library, and nothing is kept. Both are small convolutional networks trained by `tools/train_recognisers.py` on a 32×32 picture of the strokes, so stroke order and speed are not used. The guesser (about 1.2 million weights, 1.6 MB to fetch) runs in a worker so that its arithmetic never delays a line.
+`/guess` guesses what is being drawn after every line; `/write` reads printed letters or numbers. Both run in the browser (`web/src/recognise/`) with no inference library. Both are small convolutional networks trained by `tools/train_recognisers.py` on a 32×32 picture of the strokes, so stroke order and speed are not used. The guesser (about 1.2 million weights, 1.6 MB to fetch) runs in a worker so that its arithmetic never delays a line.
 
 - The guesser knows the 345 things of [Quick, Draw!](https://github.com/googlecreativelab/quickdraw-dataset) (Google, CC BY 4.0), of which it will say 343; "What can you guess?" on the screen lists them. It is trained on finished and half-finished drawings. It has no "something else": below a 20% best chance it says it does not know, and an unfamiliar drawing can still get a confident wrong guess.
 - **Second opinion.** Once the pen rests, the lines also go to this app's server (`src/app/second_opinion.py`, `POST /api/guess`), which runs DeiT tiny (22 MB, Apache 2.0, one processor core, about 20 ms) and returns its chances; the browser averages them with its own. The model is fetched into the app's home the first time it is wanted. Off, not yet fetched or unreachable, the browser guesses alone. The `second_opinion` setting turns it off.
@@ -39,6 +39,8 @@ Scenes are this app's own. Published schemes' pictures are copyrighted and stay 
 `src/app/exercises.py` declares the sheets: a trace is a `TraceTask` over grey guide lines, scored on how much of the line was followed and how much ink stayed on it; colouring in is a `ShadeTask` drawn with a wide crayon, scored on how full the shape is and how much ink stayed inside. The shapes are this app's own and every tolerance has only been tried on made-up strokes.
 
 Each answer, worksheet or exercise, is kept (while recording is on) with the raw `strata.ink` recording (every sample with pressure and tilt, cancelled contacts, undo; strata-react `createInkRecorder`, read by `strata_python.ink_recording`), so tolerances can be tuned on real attempts and later activities (guided letters) can reuse them.
+
+Everything else drawn is kept too (same setting), in the `sessions` table: one row for each drawing, guessing game, piece of writing and unmarked sheet, brought up to date a moment after each line (`web/src/keep.ts`, `src/app/sittings.py`). It holds the lines as they are now and the latest guesses or reading, not what was rubbed out, and not what a child was asked to draw.
 
 ## The app
 

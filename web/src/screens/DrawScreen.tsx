@@ -42,6 +42,7 @@ import {
   useLoad,
 } from 'strata-react'
 import { api, fromServer, keys, type PictureOut, toServer } from '../api'
+import { kept as asKept, useKeep } from '../keep'
 import { type Board, readBoard, writeBoard } from '../draw/board'
 import { saveImage, thumbnail } from '../draw/files'
 import { brushFor, COLOURS, SIZES, type Size, stampSrc, STAMPS, type Tool, widthOf } from '../draw/paint'
@@ -139,6 +140,8 @@ function DrawingBoard() {
   const kept = keptStrokes === drawing.strokes
 
   useCommands(history.commands)
+  // A sheet is named by its first line: the same after a reload, new after New picture, back again with Undo.
+  useKeep(drawing.strokes[0] && `draw-${drawing.strokes[0].id}`, blank ? null : { kind: 'draw', drawing: asKept(drawing) })
   useEffect(() => setHeld(writeBoard({ drawing, id, kept })), [drawing, id, kept])
 
   const save = useAsyncAction(async () => {

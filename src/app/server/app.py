@@ -11,6 +11,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     DELETE /api/pictures/{id}               remove one
     GET /api/worksheets                     the printed scenes and their questions, without answers
     GET /api/exercises                      the tracing and colouring-in sheets, answered like a worksheet
+    PUT /api/sessions/{key} {kind, …}       keep a sitting as it now is (unless recording is off)
     POST /api/guess {strokes}               the guessing game's second opinion (kept nowhere)
     POST /api/worksheets/{id}/answers {drawing, events}   mark what was drawn (and keep it, unless recording is off)
 
@@ -21,13 +22,14 @@ types are generated from it."""
 
 import os
 from collections.abc import Sequence
+from typing import Annotated
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Path
 from sqlalchemy.orm import Session
 from strata_python import web
 from strata_python.db.web import DbSession, add_database
 
-from app import __version__, db, exercises, pictures, second_opinion, settings, system, worksheets
+from app import __version__, db, exercises, pictures, second_opinion, settings, sittings, system, worksheets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
@@ -81,6 +83,12 @@ def create_app() -> FastAPI:
     @app.get("/api/exercises")
     def get_exercises() -> list[worksheets.WorksheetOut]:
         return worksheets.everything(exercises.EXERCISES)
+
+    @app.put("/api/sessions/{key}")
+    def put_session(
+        key: Annotated[str, Path(max_length=64)], b: sittings.SittingIn, s: DbSession
+    ) -> sittings.SittingKept:
+        return sittings.keep(s, key, b)
 
     @app.post("/api/guess")
     def post_guess(b: second_opinion.GuessIn) -> second_opinion.GuessOut:
