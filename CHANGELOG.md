@@ -5,6 +5,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 ## 2026-12-22
 
 **The guessing game knows 345 things, lists them, and can get a second opinion.** Jonathan asked for a better recogniser that stays small in the browser, a server option that does not need the GPU, and a list of what it can recognise.
+- Review fixes: "Browser only" now sends no drawing to the server (`useGuesses.ts`, it read the setting nowhere); captured drawings' copies are seeded from the job, not per pool worker (`tools/train_recognisers.py`); a drawing is capped at 20,000 points in all (`second_opinion.py`); a crashed guessing worker fails what was waiting and is replaced (`guesser.ts`); more plural names are worded "some" (`say.ts`); tests for each.
 - `web/src/recognise/`: **new** `guesser.ts` and `worker.ts` (guessing off the page's thread), `useGuesses.ts`, `combine.ts`, `Things.tsx` (the searchable list); `model.ts` runs deeper networks; `say.ts` words plurals and places; `models/drawings.json` is the 345-thing network.
 - **new** `src/app/second_opinion.py`, `guess_labels.json`; `server/app.py` `POST /api/guess`; `settings.py` `second_opinion` (on by default), also on the settings page.
 - `tools/train_recognisers.py`: the guesser is trained with torch, on a GPU when there is one, and `--captured` adds drawings of our own.

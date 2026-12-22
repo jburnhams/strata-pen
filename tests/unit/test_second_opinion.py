@@ -76,3 +76,8 @@ def test_off_asks_for_nothing(monkeypatch: pytest.MonkeyPatch, client):
 @pytest.mark.parametrize("strokes", [[], [[]], [[[1]]], [[["a", 2]]]])
 def test_refuses_what_is_not_a_drawing(client, strokes):
     assert client.post("/api/guess", json={"strokes": strokes}).status_code == 422
+
+
+def test_refuses_more_points_than_a_drawing_has_across_its_strokes(client):
+    stroke = [[0.0, 0.0]] * (second_opinion.MAX_POINTS // 2 + 1)
+    assert client.post("/api/guess", json={"strokes": [stroke, stroke]}).status_code == 422

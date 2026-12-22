@@ -2,8 +2,9 @@
 // its second opinion, and the two are joined. Without a server answer (off, still fetching, offline) the browser's
 // stands.
 import { useEffect, useMemo, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { useLoad } from 'strata-react'
-import { api } from '../api'
+import { api, keys } from '../api'
 import { combine } from './combine'
 import { type Guesser, loadGuesser } from './guesser'
 import type { Guess } from './model'
@@ -17,26 +18,35 @@ export function useGuesser() {
 }
 
 export function useGuesses(guesser: Guesser, ink: Ink): Guess[] | null {
+  const queryClient = useQueryClient()
   const [own, setOwn] = useState<{ ink: Ink; scores: Float32Array } | null>(null)
   const [second, setSecond] = useState<{ ink: Ink; scores: Record<string, number> } | null>(null)
 
   useEffect(() => {
     if (!ink.length) return
     let stale = false
-    void guesser.score(render(ink)).then(scores => !stale && setOwn({ ink, scores }))
+    // A failed score leaves the last guess up; the next line starts a new worker.
+    void guesser.score(render(ink)).then(
+      scores => !stale && setOwn({ ink, scores }),
+      () => undefined,
+    )
     const timer = setTimeout(() => {
       const strokes = ink.map(s => s.map(([x = 0, y = 0]) => [Math.round(x * 10) / 10, Math.round(y * 10) / 10]))
-      // A second opinion is a bonus: a server that is away or slow changes nothing.
-      api.post('/api/guess', { json: { strokes } }).then(
-        ({ scores }) => !stale && scores && setSecond({ ink, scores }),
-        () => undefined,
-      )
+      // With "Browser only" the drawing must not leave the page, so the setting is read before anything is sent; if it
+      // cannot be read, nothing is. A second opinion is a bonus: a server that is away or slow changes nothing.
+      void queryClient
+        .fetchQuery({ queryKey: keys.settings, queryFn: () => api.get('/api/settings') })
+        .then(settings => (settings.second_opinion === 'on' ? api.post('/api/guess', { json: { strokes } }) : null))
+        .then(
+          answer => !stale && answer?.scores && setSecond({ ink, scores: answer.scores }),
+          () => undefined,
+        )
     }, REST_MS)
     return () => {
       stale = true
       clearTimeout(timer)
     }
-  }, [guesser, ink])
+  }, [guesser, ink, queryClient])
 
   // The last guess stays up while the next line's is worked out, so the words do not flash.
   return useMemo(

@@ -7,7 +7,23 @@ const WORTH_SAYING = 0.2
 /** Things English does not count one by one. */
 const SOME = new Set(['grass', 'lightning', 'rain'])
 /** Names that are already plural, or a pair. */
-const PLURAL = new Set(['eyeglasses', 'flip flops', 'matches', 'pants', 'peas', 'scissors', 'shorts', 'stairs'])
+const PLURAL = new Set([
+  'binoculars',
+  'drums',
+  'eyeglasses',
+  'flip flops',
+  'grapes',
+  'headphones',
+  'matches',
+  'pants',
+  'peas',
+  'pliers',
+  'rollerskates',
+  'scissors',
+  'shorts',
+  'stairs',
+  'stitches',
+])
 /** Names that are not of "a" kind of thing. */
 const AS_IS: Record<string, string> = {
   'The Eiffel Tower': 'the Eiffel Tower',

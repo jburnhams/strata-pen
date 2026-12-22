@@ -20,7 +20,6 @@ out, to measure with.
 
 import argparse
 import base64
-import itertools
 import json
 import math
 from multiprocessing import Pool
@@ -38,7 +37,6 @@ PIXELS = np.stack(np.meshgrid(np.arange(SIZE) + 0.5, np.arange(SIZE) + 0.5), axi
 
 Strokes = list[np.ndarray]
 OWN_COPIES = 8
-SEEDS = itertools.count()
 
 
 def render(strokes: Strokes) -> np.ndarray:
@@ -101,9 +99,10 @@ def cut(rng: np.random.Generator, strokes: Strokes) -> Strokes:
     return out
 
 
-def drawing_examples(job: tuple[Path, int, int]) -> tuple[np.ndarray, np.ndarray] | None:
-    path, label, count = job
-    rng = np.random.default_rng([label, next(SEEDS)])
+def drawing_examples(job: tuple[Path, int, int, int]) -> tuple[np.ndarray, np.ndarray] | None:
+    path, label, count, copy = job
+    # The seed comes from the job, not from which worker takes it, so copies differ and a run repeats.
+    rng = np.random.default_rng([label, copy])
     images: list[np.ndarray] = []
     with path.open() as f:
         for text in f:
@@ -129,13 +128,13 @@ def drawings(
     differently, so that a few hundred of them still count beside Google's thousands."""
     files = sorted(folder.glob("*.ndjson"))
     labels = [p.stem for p in files]
-    jobs = [(p, i, count) for i, p in enumerate(files)]
+    jobs = [(p, i, count, 0) for i, p in enumerate(files)]
     if captured:
         own = sorted(captured.glob("*.ndjson"))
         unknown = [p.stem for p in own if p.stem not in labels]
         if unknown:
             raise SystemExit(f"captured drawings of things not being trained: {', '.join(unknown)}")
-        jobs += [(p, labels.index(p.stem), count) for p in own for _ in range(OWN_COPIES)]
+        jobs += [(p, labels.index(p.stem), count, k) for p in own for k in range(1, OWN_COPIES + 1)]
     with Pool() as pool:
         parts = pool.map(drawing_examples, jobs)
     parts = [p for p in parts if p is not None]

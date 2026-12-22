@@ -19,7 +19,7 @@ import numpy as np
 import numpy.typing as npt
 import onnxruntime as ort  # pyright: ignore[reportMissingTypeStubs]
 from PIL import Image, ImageDraw
-from pydantic import Field
+from pydantic import Field, field_validator
 from strata_python import files
 from strata_python.contracts import ApiModel
 from strata_python.http import Http
@@ -33,7 +33,7 @@ LABELS: list[str] = json.loads((Path(__file__).parent / "guess_labels.json").rea
 RETRY_S = 600.0  # after a failed fetch, not again for this long
 
 MAX_STROKES = 2000
-MAX_POINTS = 20000
+MAX_POINTS = 20000  # in the whole drawing: each is converted on the request thread
 Coordinate = Annotated[float, Field(ge=-1e6, le=1e6, allow_inf_nan=False)]
 Point = Annotated[list[Coordinate], Field(min_length=2, max_length=4)]  # x, y, then what is not used
 
@@ -45,6 +45,13 @@ class GuessIn(ApiModel):
         list[Annotated[list[Point], Field(min_length=1, max_length=MAX_POINTS)]],
         Field(min_length=1, max_length=MAX_STROKES),
     ]
+
+    @field_validator("strokes")
+    @classmethod
+    def not_too_many_points(cls, strokes: list[list[list[float]]]) -> list[list[list[float]]]:
+        if sum(map(len, strokes)) > MAX_POINTS:
+            raise ValueError(f"a drawing may have {MAX_POINTS} points at most")
+        return strokes
 
 
 class GuessOut(ApiModel):

@@ -16,7 +16,11 @@ describe('combine', () => {
   })
 
   test("keeps the browser's own chance for a thing the server does not name", () => {
-    expect(combine(labels, Float32Array.of(2, 1, 0), { cat: 0 })[0]!.label).toBe('cat')
+    // With only 'dog' named, 'cat' keeps its own chance for both halves of the average.
+    const own = Math.exp(2) / (Math.exp(2) + Math.exp(1) + 1)
+    const [cat, dog] = combine(labels, Float32Array.of(2, 1, 0), { dog: Math.log(0.5) })
+    const dogJoined = Math.sqrt(0.5 * (own / Math.E))
+    expect(cat!.chance / dog!.chance).toBeCloseTo(own / dogJoined)
   })
 
   test('lets the server change its mind', () => {
@@ -48,6 +52,29 @@ describe('the guesser', () => {
     expect(posted).toMatchObject([{ id: 0 }])
   })
 
+  test('fails what was waiting when it crashes, and starts again for the next drawing', async () => {
+    const workers: InThreadWorker[] = []
+    vi.stubGlobal(
+      'Worker',
+      class extends InThreadWorker {
+        constructor() {
+          super()
+          workers.push(this)
+        }
+      },
+    )
+    const guesser = await loadGuesser()
+    const image = new Uint8Array(SIZE * SIZE)
+    workers[0]!.postMessage = () => {}
+    const lost = guesser.score(image)
+    await Promise.resolve()
+    await Promise.resolve()
+    workers[0]!.onerror?.()
+    await expect(lost).rejects.toThrow('did not load')
+    expect(await guesser.score(image)).toHaveLength(345)
+    expect(workers).toHaveLength(2)
+  })
+
   test('is reported when it cannot start', async () => {
     vi.stubGlobal(
       'Worker',
@@ -69,6 +96,7 @@ describe('named', () => {
     ['The Eiffel Tower', 'the Eiffel Tower'],
     ['underwear', 'some underwear'],
     ['owl', 'an owl'],
+    ['grapes', 'some grapes'],
   ])('%s', (label, words) => expect(named(label)).toBe(words))
 })
 
