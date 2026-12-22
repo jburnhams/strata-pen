@@ -9,7 +9,10 @@ import { server } from '../utils/server'
 import { openApp, screen, waitFor, within } from '../utils/render'
 
 beforeEach(() => layOut(800, 400))
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
 
 describe('Guess my drawing', () => {
   it('guesses once something is drawn, and forgets it on New drawing', async () => {
@@ -96,7 +99,6 @@ describe('a guessing worker that crashes', () => {
     draw(sheet(/^My drawing/), [100, 100], [400, 100])
     await waitFor(() => expect(crashed).toBeGreaterThan(0))
     expect(screen.getByRole('button', { name: 'New drawing' })).toBeVisible()
-    vi.unstubAllGlobals()
   })
 })
 
