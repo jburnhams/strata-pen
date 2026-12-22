@@ -1,5 +1,6 @@
 // Sample data for the mock server (handlers.ts): the same records answer the unit and integration tests,
 // every Storybook story and the visual suite's screenshots. Dates are fixed, so screenshots do not change.
+import worksheetJson from './worksheet.json'
 import type { PictureOut, Settings, SystemStatus, Worksheet } from '../api'
 
 export const defaultSettings: Settings = { record: 'on' }
@@ -65,40 +66,8 @@ export const pictures: PictureOut[] = [
   },
 ]
 
-export const worksheet: Worksheet = {
-  id: 'picnic',
-  title: 'Picnic',
-  width: 1000,
-  height: 700,
-  // As the server sends it (src/app/worksheets.py).
-  art: [
-    { kind: 'label', x: 40, y: 50, r: 0, width: 0, height: 0, text: '1  Draw 4 sticks in the box.', count: 0 },
-    { kind: 'box', x: 40, y: 70, r: 0, width: 400, height: 190, text: '', count: 0 },
-    { kind: 'label', x: 520, y: 50, r: 0, width: 0, height: 0, text: '2  Colour 2 apples red.', count: 0 },
-    { kind: 'apple', x: 560, y: 160, r: 40, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'apple', x: 655, y: 160, r: 40, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'apple', x: 750, y: 160, r: 40, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'apple', x: 845, y: 160, r: 40, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'apple', x: 940, y: 160, r: 40, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'label', x: 40, y: 320, r: 0, width: 0, height: 0, text: '3  Ring the biggest balloon.', count: 0 },
-    { kind: 'balloon', x: 90, y: 420, r: 32, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'balloon', x: 210, y: 420, r: 60, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'balloon', x: 350, y: 420, r: 45, width: 0, height: 0, text: '', count: 0 },
-    { kind: 'label', x: 520, y: 320, r: 0, width: 0, height: 0, text: '4  Join each group to its number.', count: 0 },
-    { kind: 'berries', x: 600, y: 390, r: 50, width: 0, height: 0, text: '', count: 2 },
-    { kind: 'berries', x: 600, y: 500, r: 50, width: 0, height: 0, text: '', count: 4 },
-    { kind: 'berries', x: 600, y: 610, r: 50, width: 0, height: 0, text: '', count: 3 },
-    { kind: 'number', x: 900, y: 390, r: 40, width: 0, height: 0, text: '3', count: 0 },
-    { kind: 'number', x: 900, y: 500, r: 40, width: 0, height: 0, text: '2', count: 0 },
-    { kind: 'number', x: 900, y: 610, r: 40, width: 0, height: 0, text: '4', count: 0 },
-  ],
-  questions: [
-    { id: 'sticks', ask: 'Draw 4 sticks' },
-    { id: 'apples', ask: 'Colour 2 apples red' },
-    { id: 'balloon', ask: 'Ring the biggest balloon' },
-    { id: 'groups', ask: 'Join each group to its number' },
-  ],
-}
+/** As the server sends it (`GET /api/worksheets`, from src/app/worksheets.py). */
+export const worksheet = worksheetJson as Worksheet
 
 export const GB = 1e9
 

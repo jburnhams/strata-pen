@@ -11,8 +11,8 @@ from pydantic import BaseModel, Field
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 from strata_python.contracts import ApiModel
-from strata_python.ink import Drawing
 
+from app.drawing import Drawing
 from app.models import Picture
 
 # A 320 px PNG is some tens of kilobytes; this refuses something that is not a thumbnail at all.

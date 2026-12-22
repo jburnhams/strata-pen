@@ -73,9 +73,9 @@ include = ["src"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
 
-# strata_python.ink is merged but not on PyPI yet (jburnhams/strata-python#294): pinned to its merge commit, drop this once released.
+# pen_canvas.Tolerances (jburnhams/strata-python#301) is not on PyPI yet: pinned to the main commit that has it, drop this once released.
 [tool.uv.sources]
-strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "41450497a2e3a40a6b26d9868d36ba9ee2b61ee7" }
+strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "f4bc09209e0daffea16d27eb37f7ac90618cf6a9" }
 
 [tool.hatch.metadata]
 allow-direct-references = true

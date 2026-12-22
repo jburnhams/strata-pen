@@ -1,7 +1,7 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/app/migrations/`, declared in `src/app/strata-db.toml`).
 
 Two tables: the pictures kept in the gallery, and the worksheet answers kept for marking again. Drawings are JSON text
-(`strata_python.ink.Drawing`), never read by SQL, so plain `Text` keeps them portable between SQLite and Postgres. Each
+(`app.drawing.Drawing`), never read by SQL, so plain `Text` keeps them portable between SQLite and Postgres. Each
 model change comes with a reviewed revision: `uv run strata-db revision -m "..."`, and `uv run strata-db check` (CI)
 fails when models and migrations disagree."""
 
@@ -33,7 +33,8 @@ class Picture(Base):
 
 
 class Answer(Base):
-    """One checked worksheet: the strokes as drawn and every change made on the way, so it can be played and re-marked."""
+    """One checked worksheet: `PenCanvas`'s event log (in `events`), so it can be played and re-marked. `drawing` is empty,
+    except on rows from before the event log, which are kept and not re-marked."""
 
     __tablename__ = "answers"
 

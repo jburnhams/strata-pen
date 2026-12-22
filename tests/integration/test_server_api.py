@@ -49,7 +49,7 @@ def test_pictures_kept_over_http_are_seen_by_the_cli(server: str, cli: Cli):
 def test_a_worksheet_is_marked_over_http_and_kept_for_the_cli(server: str, cli: Cli):
     status, sheets = call(server, "GET", "/api/worksheets")
     assert (status, sheets[0]["id"]) == (200, "picnic")
-    sheet = {"drawing": {"width": 1000, "height": 700, "strokes": []}}
+    sheet = {"response": {"kind": "canvas", "version": 1, "events": []}}
     assert call(server, "POST", "/api/worksheets/picnic/answers", sheet)[1]["answer_id"] == 1
     assert "#1    picnic" in cli("answers").stdout
 

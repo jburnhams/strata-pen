@@ -8,8 +8,8 @@ A drawing app a child can use alone, on a pen display first, and with a mouse or
 
 | Piece | Where | Why there |
 | --- | --- | --- |
-| Low-latency ink canvas (`SketchPad`), paint pickers, stroke model | strata-react | any app can use them |
-| Reading strokes and marking them (`strata_python.ink`) | strata-python | any server can mark an answer |
+| Low-latency ink canvas (`SketchPad`), paint pickers, stroke model, worksheet canvas (`PenCanvas`) | strata-react | any app can use them |
+| Replaying and marking a worksheet (`strata_python.pen_canvas`) | strata-python | any server can mark an answer |
 | Screens, paint box, worksheet scenes, what is kept | this repo | this app's own |
 
 ## Ink
@@ -18,9 +18,9 @@ Native pointer events outside React; `pointerrawupdate`, coalesced and predicted
 
 ## Worksheets
 
-`src/app/worksheets.py` declares each sheet: the printed art (drawn by `web/src/draw/Scene.tsx`), where each object is, and the parts asked of it. The browser gets no answers. It sends the drawing and the log of changes; `strata_python.ink` turns strokes into marks, rings, joins and colouring, finds which object each touches, and scores each part with that part's tolerances. Answers are stored with their strokes (setting `record`), so they can be replayed and re-marked when a tolerance changes (`app answers`).
+`src/app/worksheets.py` declares each sheet as `strata_python.pen_canvas` parameters (the objects, regions and a rule per task) plus the print that is not an object (drawn by `web/src/draw/Scene.tsx`). strata-react's `PenCanvas` draws, colours and rubs out, and sends its event log; the server replays and marks it, and the browser never gets a rule. Answers are stored with their events (setting `record`), so they can be replayed and re-marked when the library's rules change (`app answers`). Answers from before the event log are kept in the table but not re-marked.
 
-The tolerances have only been tried on made-up strokes. They need checking against real recorded ones before a mark is trusted.
+How forgiving each task is comes from `pen_canvas.Tolerances`, set beside the sheet in `worksheets.py`; every value has only been tried on made-up strokes. They need checking against real recorded ones before a mark is trusted.
 
 Scenes are this app's own. Published schemes' pictures are copyrighted and stay out of the repository.
 
