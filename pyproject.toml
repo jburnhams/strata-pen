@@ -73,9 +73,9 @@ include = ["src"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
 
-# The `shade` task and ink_recording (jburnhams/strata-python#303) are not released yet: pinned to that branch, move to the release once it is on PyPI.
+# The `shade` task and ink_recording (jburnhams/strata-python#303) are merged but not released yet: pinned to main, move to the release once it is on PyPI.
 [tool.uv.sources]
-strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "90cb8411960cc9c80d6ff6fce48c359fcb5d5cf5" }
+strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "8758d370022751c893320ea50952c99a01a2db27" }
 
 [tool.hatch.metadata]
 allow-direct-references = true

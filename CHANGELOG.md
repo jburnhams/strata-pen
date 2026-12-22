@@ -8,7 +8,7 @@ Newest first, grouped by day. One entry per change, in the same commit or PR as 
 - **new** `src/app/exercises.py`, `tests/unit/test_exercises.py`: eight sheets and `GET /api/exercises`; answers go to the worksheet's marking route.
 - `src/app/worksheets.py`, `models.py`, **new** `migrations/20261222_066e570c40bd_answers_keep_their_raw_recording.py`: the raw recording is kept with each answer (while recording is on), and results carry their scores. Each sheet says its `kind` (worksheet, trace or colour), which picks its icon.
 - `web/src/screens/ExercisesScreen.tsx` (**new**), `web/src/draw/Sheet.tsx` (**new**, moved out of `WorksheetScreen.tsx`), `routes.tsx`, `Layout.tsx`, `DrawScreen.tsx`, mocks, stories, tests and baselines.
-- `pyproject.toml`, `web/package.json`: strata-python and strata-react pinned to commits (strata-python#303, strata-react#588) until both are released.
+- `pyproject.toml`, `web/package.json`: strata-react 3.2.0; strata-python pinned to the `main` commit of strata-python#303 until it is released.
 
 **The worksheet sets its own tolerances.** Jonathan asked for variable tolerances in the pen canvas; the library has them, and this sheet uses them.
 - `src/app/worksheets.py`: a retraced stick counts once, a ring may be drawn in pieces, the colour on top wins.
