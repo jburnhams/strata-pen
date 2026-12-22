@@ -4,7 +4,7 @@
 # ///
 """Train the two small stroke recognisers the web app runs in the browser.
 
-    uv run tools/train_recognisers.py drawings --quickdraw <folder of Quick, Draw! simplified .ndjson files, ~1 MB of each is plenty>
+    uv run tools/train_recognisers.py drawings --quickdraw <folder of Quick, Draw! simplified .ndjson files, ~4 MB of each> --count 5000 --epochs 20
     uv run tools/train_recognisers.py letters --uji <ujipenchars2.txt> --count 2000 --epochs 10
 
 Each writes `web/src/recognise/models/<name>.json`, which `web/src/recognise/model.ts` runs. The drawing in
