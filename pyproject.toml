@@ -73,9 +73,9 @@ include = ["src"]
 pythonVersion = "3.11"
 typeCheckingMode = "strict"
 
-# pen_canvas.Tolerances (jburnhams/strata-python#301) is not on PyPI yet: pinned to the main commit that has it, drop this once released.
+# The `shade` task and ink_recording (jburnhams/strata-python#303) are merged but not released yet: pinned to main, move to the release once it is on PyPI.
 [tool.uv.sources]
-strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "f4bc09209e0daffea16d27eb37f7ac90618cf6a9" }
+strata-python = { git = "https://github.com/jburnhams/strata-python", rev = "8758d370022751c893320ea50952c99a01a2db27" }
 
 [tool.hatch.metadata]
 allow-direct-references = true
