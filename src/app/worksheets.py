@@ -20,7 +20,6 @@ from strata_python.contracts import ApiModel
 from app import settings
 from app.models import Answer
 
-
 # What `PenCanvas` will record at most. Checked here too, as the whole response is kept, unknown keys and all.
 MAX_RESPONSE_BYTES = 1_000_000
 
