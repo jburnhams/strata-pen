@@ -3,9 +3,6 @@
 // inline script sets it before first paint), StrataQueryProvider gives every useLoad a query
 // client with Strata's defaults (one retry, 30 s stale, no refetch on focus), and the router is
 // built from the same route tree the tests render (routes.tsx).
-import '@fontsource-variable/source-sans-3'
-import '@fontsource-variable/fraunces'
-import '@fontsource-variable/jetbrains-mono'
 import './styles/app.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

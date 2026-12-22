@@ -21,7 +21,6 @@ export default defineConfig({
       '.storybook/public',
       'openapi.json',
       'src/api.generated.ts',
-      'src/styles/theme.generated.css',
       'index.html',
       '*.json',
       '*.css',

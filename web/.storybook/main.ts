@@ -7,7 +7,7 @@ const config: StorybookConfig = {
   framework: '@storybook/react-vite',
   stories: ['../stories/**/*.mdx', '../stories/**/*.stories.@(ts|tsx)'],
   addons: ['@storybook/addon-docs', '@storybook/addon-a11y', 'msw-storybook-addon'],
-  staticDirs: ['./public'],
+  staticDirs: ['./public', '../public'],
   core: {
     disableTelemetry: true,
     // Its own Vite config, so the app build's outDir (into the Python package) and dev proxy stay out of it.

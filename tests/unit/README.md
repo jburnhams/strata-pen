@@ -8,9 +8,10 @@ Fast and isolated: synthetic data, a migrated SQLite copy per test for the recor
 
 | Module | Tests | Coverage | Status | Notes |
 | --- | --- | --- | --- | --- |
-| `settings.py` | `test_settings.py` | 100% | done | greeting and style defaults, environment overrides, save/reset, the choices |
-| `greet.py` | `test_greet.py` | 100% | done | formatting, length limits and their sentences, the style, hypothesis properties, keeping and clearing, ids never reused, cursor paging after a removed cursor, times answered in UTC |
+| `settings.py` | `test_settings.py` | 100% | done | the `record` setting, environment override, save and reset |
+| `pictures.py` | `test_pictures.py` | 100% | done | keep, change, list, remove |
+| `worksheets.py` | `test_worksheets.py` | 100% | done | what the browser gets, marking each part, recording on and off, re-marking |
 | `models.py`, `migrations/` | `test_database.py` | 100% | done | strata-python's standard tests: migrations up and down, schema matches the models |
 | `system.py` | `test_system.py` | 100% | done | folder sizes (files that vanish mid-walk) |
-| `cli.py`, `db.py` | `test_cli.py` | 100% | done | doctor, hello (kept and not), messages, set with choices, serve delegation, openapi |
-| `server/app.py` | `test_server.py` | 100% | done | the committed `openapi.json`, landing/static index with its relative `<base>`, hello, send, clear, paging, removing one, error bodies, system, settings with choices, `main` |
+| `cli.py`, `db.py` | `test_cli.py` | 100% | done | doctor, pictures, answers, set, serve delegation, openapi |
+| `server/app.py` | `test_server.py` | 100% | done | the committed `openapi.json`, landing/static index, every route, error bodies |

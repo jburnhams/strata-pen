@@ -1,19 +1,18 @@
-// The frame every screen shares: product name, side nav (a scrolling row on phones) and the main
-// region, from Strata's AppShell. Nav items are React Router NavLinks, so the current screen is
-// marked with aria-current. Each screen supplies its own PageHeader inside <Outlet />.
-import { History, MessageSquareText, Server, Settings } from 'lucide-react'
+// The frame of every screen but the drawing sheet itself (which fills the window): product name, side nav
+// (a scrolling row on phones) and the main region, from Strata's AppShell.
+import { Images, ListChecks, Palette, Server, Settings } from 'lucide-react'
 import { Outlet } from 'react-router'
 import { AppShell, type NavItem } from 'strata-react'
 
 export const nav: NavItem[] = [
-  { to: '/', label: 'Greetings', icon: MessageSquareText, end: true },
-  { to: '/log', label: 'Log', icon: History },
-  { to: '/system', label: 'System', icon: Server },
+  { to: '/', label: 'Draw', icon: Palette, end: true },
+  { to: '/pictures', label: 'My pictures', icon: Images },
+  { to: '/worksheet', label: 'Worksheet', icon: ListChecks },
   { to: '/settings', label: 'Settings', icon: Settings },
+  { to: '/system', label: 'System', icon: Server },
 ]
 
-/** The product's name. Rename it with the package (README, "Using this template"). */
-export const product = 'python-app-template'
+export const product = 'Strata Pen'
 
 export function Layout() {
   return (

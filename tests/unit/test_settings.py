@@ -5,21 +5,13 @@ import pytest
 from app import settings
 
 
-def test_defaults_and_environment_overrides(monkeypatch: pytest.MonkeyPatch):
-    assert settings.greeting() == "Hello"
-    assert settings.ending() == "!"
-    monkeypatch.setenv("APP_GREETING", "  Hi  ")
-    monkeypatch.setenv("APP_STYLE", "calm")
-    assert (settings.greeting(), settings.ending()) == ("Hi", ".")
-
-
-def test_save_and_reset_in_the_settings_file():
-    assert settings.SETTINGS.load() == {}
-    assert settings.SETTINGS.save({"greeting": "Welcome"}) == {"greeting": "Welcome"}
-    assert settings.greeting() == "Welcome"
+def test_recording_is_on_unless_the_environment_or_the_file_says_off(monkeypatch: pytest.MonkeyPatch):
+    assert settings.recording()
+    monkeypatch.setenv("PEN_RECORD", "off")
+    assert not settings.recording()
+    monkeypatch.delenv("PEN_RECORD")
+    assert settings.SETTINGS.save({"record": "off"}) == {"record": "off"}
+    assert not settings.recording()
     assert os.path.isfile(os.path.join(settings.SETTINGS.home(), "settings.json"))
-    assert "greeting" not in settings.SETTINGS.save({"greeting": None})
-    assert settings.greeting() == "Hello"
-    with pytest.raises(ValueError, match="greeting"):
-        settings.SETTINGS.save({"greeting": "   "})
-    assert settings.SETTINGS.allowed("style") == settings.STYLES
+    with pytest.raises(ValueError, match="record"):
+        settings.SETTINGS.save({"record": "maybe"})

@@ -1,3 +1,5 @@
 Third-party material used or ported (see docs/progress.md for context):
 
 Structure, build configuration, test harness and conventions extracted from strata-360 and strata-stills.
+
+Stamp pictures (web/public/stamp-*.svg): Noto Emoji, Copyright Google, Apache License 2.0, https://github.com/googlefonts/noto-emoji

@@ -20,71 +20,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/hello": {
+    "/api/pictures": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Hello */
-        get: operations["get_hello_api_hello_get"];
+        /** Get Pictures */
+        get: operations["get_pictures_api_pictures_get"];
         put?: never;
-        post?: never;
+        /** Post Picture */
+        post: operations["post_picture_api_pictures_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/messages": {
+    "/api/pictures/{picture_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Messages */
-        get: operations["get_messages_api_messages_get"];
-        put?: never;
-        /** Post Message */
-        post: operations["post_message_api_messages_post"];
-        /** Delete Messages */
-        delete: operations["delete_messages_api_messages_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/messages/page": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Messages Page */
-        get: operations["get_messages_page_api_messages_page_get"];
-        put?: never;
+        /** Get Picture */
+        get: operations["get_picture_api_pictures__picture_id__get"];
+        /** Put Picture */
+        put: operations["put_picture_api_pictures__picture_id__put"];
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/messages/{message_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        /** Delete Message */
-        delete: operations["delete_message_api_messages__message_id__delete"];
+        /** Delete Picture */
+        delete: operations["delete_picture_api_pictures__picture_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
@@ -125,24 +92,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/worksheets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Worksheets */
+        get: operations["get_worksheets_api_worksheets_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/worksheets/{worksheet_id}/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Answer */
+        post: operations["post_answer_api_worksheets__worksheet_id__answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        /** AppSettings */
-        AppSettings: {
-            /** Greeting */
-            greeting: string;
+        /** AnswerIn */
+        AnswerIn: {
+            drawing: components["schemas"]["Drawing"];
+            /** Events */
+            events?: {
+                [key: string]: unknown;
+            }[];
+        };
+        /**
+         * Art
+         * @description One thing printed on the sheet.
+         */
+        Art: {
             /**
-             * Style
+             * Count
+             * @default 0
+             */
+            count: number;
+            /**
+             * Height
+             * @default 0
+             */
+            height: number;
+            /**
+             * Kind
              * @enum {string}
              */
-            style: "excited" | "calm";
+            kind: "apple" | "balloon" | "berries" | "number" | "box" | "label";
+            /**
+             * R
+             * @default 0
+             */
+            r: number;
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+            /**
+             * Width
+             * @default 0
+             */
+            width: number;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
         };
-        /** Cleared */
-        Cleared: {
-            /** Cleared */
-            cleared: number;
+        /**
+         * Brush
+         * @description How a stroke looks, as strata-react's `Brush` sends it.
+         */
+        Brush: {
+            /** Blend */
+            blend?: ("normal" | "multiply") | null;
+            /**
+             * Colour
+             * @default #1b1b1f
+             */
+            colour: string;
+            /**
+             * Hardness
+             * @default 1
+             */
+            hardness: number;
+            /**
+             * Kind
+             * @default pen
+             * @enum {string}
+             */
+            kind: "pen" | "pencil" | "marker" | "highlighter" | "brush";
+            /**
+             * Nib
+             * @default round
+             * @enum {string}
+             */
+            nib: "round" | "square" | "chisel";
+            /** Nibangle */
+            nibAngle?: number | null;
+            /**
+             * Opacity
+             * @default 1
+             */
+            opacity: number;
+            /**
+             * Pressure
+             * @default false
+             */
+            pressure: boolean;
+            /** Rainbow */
+            rainbow?: boolean | null;
+            /**
+             * Width
+             * @default 4
+             */
+            width: number;
+        };
+        /**
+         * Drawing
+         * @description A drawing as the page holds it: its coordinate space and its strokes, bottom first.
+         */
+        Drawing: {
+            /** Height */
+            height: number;
+            /** Strokes */
+            strokes?: components["schemas"]["Stroke"][];
+            /** Width */
+            width: number;
         };
         /**
          * Folder
@@ -160,86 +255,76 @@ export interface components {
             /** Total Bytes */
             total_bytes: number | null;
         };
-        /**
-         * Greeting
-         * @description A formatted greeting.
-         */
-        Greeting: {
-            /** Greeting */
-            greeting: string;
-            /** Message */
-            message: string;
-            /** Name */
-            name: string;
-        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
         };
-        /** MessageIn */
-        MessageIn: {
-            /** Greeting */
-            greeting?: string | null;
-            /**
-             * Name
-             * @default World
-             */
-            name: string;
+        /** Marked */
+        Marked: {
+            /** Answer Id */
+            answer_id: number | null;
+            /** Results */
+            results: components["schemas"]["PartResult"][];
         };
-        /** Page[Sent] */
-        Page_Sent_: {
-            /** Items */
-            items: components["schemas"]["Sent"][];
-            /** Next */
-            next: string | null;
-            /** Total */
-            total: number | null;
+        /** PartResult */
+        PartResult: {
+            /** Correct */
+            correct: boolean;
+            /** Found */
+            found?: string[];
+            /** Part */
+            part: string;
+            /** Reason */
+            reason?: string | null;
+            /** Score */
+            score: number;
         };
-        /** PythonAppTemplateSystemInfo */
-        PythonAppTemplateSystemInfo: {
-            /** Commit */
-            commit: string | null;
-            /** Folders */
-            folders: components["schemas"]["Folder"][];
-            /** Greetings */
-            greetings: number;
-            /** Home Bytes */
-            home_bytes: number;
-            /** Platform */
-            platform: string;
-            /** Python */
-            python: string;
-            /** Services */
-            services: components["schemas"]["ServiceStatus"][];
+        /** PenSettings */
+        PenSettings: {
             /**
-             * Started At
-             * Format: date-time
+             * Record
+             * @enum {string}
              */
-            started_at: string;
-            /** Version */
-            version: string;
-        } & {
-            [key: string]: unknown;
+            record: "on" | "off";
         };
-        /**
-         * Sent
-         * @description A greeting that was sent and kept. Ids grow with time and are never reused.
-         */
-        Sent: {
-            /**
-             * Created
-             * Format: date-time
-             */
-            created: string;
-            /** Greeting */
-            greeting: string;
+        /** PictureIn */
+        PictureIn: {
+            drawing: components["schemas"]["Drawing"];
+            /** Thumbnail */
+            thumbnail: string;
+        };
+        /** PictureOut */
+        PictureOut: {
+            drawing: components["schemas"]["Drawing"];
             /** Id */
             id: number;
-            /** Message */
-            message: string;
-            /** Name */
-            name: string;
+            /** Thumbnail */
+            thumbnail: string;
+            /**
+             * Updated
+             * Format: date-time
+             */
+            updated: string;
+        };
+        /** PictureSummary */
+        PictureSummary: {
+            /** Id */
+            id: number;
+            /** Thumbnail */
+            thumbnail: string;
+            /**
+             * Updated
+             * Format: date-time
+             */
+            updated: string;
+        };
+        /** Question */
+        Question: {
+            /** Ask */
+            ask: string;
+            /** Id */
+            id: string;
         };
         /**
          * ServiceStatus
@@ -257,6 +342,49 @@ export interface components {
             /** Version */
             version: string | null;
         };
+        /** StrataPenSystemInfo */
+        StrataPenSystemInfo: {
+            /** Commit */
+            commit: string | null;
+            /** Folders */
+            folders: components["schemas"]["Folder"][];
+            /** Home Bytes */
+            home_bytes: number;
+            /** Pictures */
+            pictures: number;
+            /** Platform */
+            platform: string;
+            /** Python */
+            python: string;
+            /** Services */
+            services: components["schemas"]["ServiceStatus"][];
+            /**
+             * Started At
+             * Format: date-time
+             */
+            started_at: string;
+            /** Version */
+            version: string;
+        } & {
+            [key: string]: unknown;
+        };
+        /**
+         * Stroke
+         * @description One line: its points are `[x, y]`, `[x, y, pressure]` or `[x, y, pressure, ms since it began]`.
+         */
+        Stroke: {
+            /** At */
+            at?: number | null;
+            brush: components["schemas"]["Brush"];
+            /** Id */
+            id: string;
+            /** Note */
+            note?: string | null;
+            /** Points */
+            points: number[][];
+            /** Stamp */
+            stamp?: string | null;
+        };
         /** ValidationError */
         ValidationError: {
             /** Context */
@@ -269,6 +397,24 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+        };
+        /**
+         * WorksheetOut
+         * @description A worksheet as the browser gets it: no answers.
+         */
+        WorksheetOut: {
+            /** Art */
+            art: components["schemas"]["Art"][];
+            /** Height */
+            height: number;
+            /** Id */
+            id: string;
+            /** Questions */
+            questions: components["schemas"]["Question"][];
+            /** Title */
+            title: string;
+            /** Width */
+            width: number;
         };
     };
     responses: never;
@@ -301,39 +447,7 @@ export interface operations {
             };
         };
     };
-    get_hello_api_hello_get: {
-        parameters: {
-            query?: {
-                name?: string;
-                greeting?: string | null;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Greeting"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_messages_api_messages_get: {
+    get_pictures_api_pictures_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -348,12 +462,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Sent"][];
+                    "application/json": components["schemas"]["PictureSummary"][];
                 };
             };
         };
     };
-    post_message_api_messages_post: {
+    post_picture_api_pictures_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -362,7 +476,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["MessageIn"];
+                "application/json": components["schemas"]["PictureIn"];
             };
         };
         responses: {
@@ -372,7 +486,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Sent"];
+                    "application/json": components["schemas"]["PictureSummary"];
                 };
             };
             /** @description Validation Error */
@@ -386,64 +500,12 @@ export interface operations {
             };
         };
     };
-    delete_messages_api_messages_delete: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Cleared"];
-                };
-            };
-        };
-    };
-    get_messages_page_api_messages_page_get: {
-        parameters: {
-            query?: {
-                after?: number | null;
-                limit?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Page_Sent_"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    delete_message_api_messages__message_id__delete: {
+    get_picture_api_pictures__picture_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                message_id: number;
+                picture_id: number;
             };
             cookie?: never;
         };
@@ -455,7 +517,73 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Sent"];
+                    "application/json": components["schemas"]["PictureOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_picture_api_pictures__picture_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PictureIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_picture_api_pictures__picture_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                picture_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PictureSummary"];
                 };
             };
             /** @description Validation Error */
@@ -484,7 +612,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppSettings"];
+                    "application/json": components["schemas"]["PenSettings"];
                 };
             };
         };
@@ -510,7 +638,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["AppSettings"];
+                    "application/json": components["schemas"]["PenSettings"];
                 };
             };
             /** @description Validation Error */
@@ -539,7 +667,62 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PythonAppTemplateSystemInfo"];
+                    "application/json": components["schemas"]["StrataPenSystemInfo"];
+                };
+            };
+        };
+    };
+    get_worksheets_api_worksheets_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorksheetOut"][];
+                };
+            };
+        };
+    };
+    post_answer_api_worksheets__worksheet_id__answers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                worksheet_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Marked"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

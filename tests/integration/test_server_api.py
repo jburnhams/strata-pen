@@ -33,30 +33,31 @@ def call(base: str, method: str, path: str, body: object = None) -> tuple[int, A
         return e.code, json.loads(e.read())
 
 
-def test_greetings_sent_over_http_are_kept_and_seen_by_the_cli(server: str, cli: Cli):
+PICTURE = {"drawing": {"width": 100, "height": 80, "strokes": []}, "thumbnail": "data:image/png;base64,AAAA"}
+
+
+def test_pictures_kept_over_http_are_seen_by_the_cli(server: str, cli: Cli):
     status, health = call(server, "GET", "/api/health")
     assert (status, health["ok"], health["version"]) == (200, True, "0.1.0")
-    for n in ("Ann", "Ben", "Cat"):
-        assert call(server, "POST", "/api/messages", {"name": n})[0] == 200
-    assert call(server, "DELETE", "/api/messages/2")[0] == 200
-    out = cli("messages").stdout
-    assert ("Hello, Ann!" in out, "Hello, Ben!" in out, "Hello, Cat!" in out) == (True, False, True)
-    assert call(server, "POST", "/api/messages", {"name": "Dee"})[1]["id"] == 4
-    status, page = call(server, "GET", "/api/messages/page?limit=2")
-    assert (status, [m["name"] for m in page["items"]], page["next"]) == (200, ["Dee", "Cat"], "3")
-    assert call(server, "GET", "/api/system")[1]["greetings"] == 3
+    assert call(server, "POST", "/api/pictures", PICTURE)[0] == 200
+    assert call(server, "POST", "/api/pictures", PICTURE)[0] == 200
+    assert call(server, "DELETE", "/api/pictures/1")[0] == 200
+    assert [p["id"] for p in json.loads(cli("pictures", "--json").stdout)] == [2]
+    assert call(server, "GET", "/api/system")[1]["pictures"] == 1
+
+
+def test_a_worksheet_is_marked_over_http_and_kept_for_the_cli(server: str, cli: Cli):
+    status, sheets = call(server, "GET", "/api/worksheets")
+    assert (status, sheets[0]["id"]) == (200, "picnic")
+    sheet = {"drawing": {"width": 1000, "height": 700, "strokes": []}}
+    assert call(server, "POST", "/api/worksheets/picnic/answers", sheet)[1]["answer_id"] == 1
+    assert "#1    picnic" in cli("answers").stdout
 
 
 def test_errors_answer_with_the_sentence(server: str):
-    status, body = call(server, "POST", "/api/messages", {"name": "x" * 121})
-    assert (status, body) == (400, {"detail": "Use at most 120 characters for the name; this is 121.", "payload": None})
-    assert call(server, "DELETE", "/api/messages/99")[0] == 404
-    assert call(server, "PUT", "/api/settings", {"style": "loud"})[0] == 400
-
-
-def test_settings_changes_affect_later_greetings(server: str):
-    assert call(server, "PUT", "/api/settings", {"greeting": "Bonjour", "style": "calm"})[0] == 200
-    assert call(server, "GET", "/api/hello?name=Monde")[1]["message"] == "Bonjour, Monde."
+    status, body = call(server, "GET", "/api/pictures/99")
+    assert (status, body["detail"]) == (404, "There is no picture 99.")
+    assert call(server, "PUT", "/api/settings", {"record": "loud"})[0] == 400
 
 
 def test_a_reload_on_any_screen_gets_the_app(server: str):
