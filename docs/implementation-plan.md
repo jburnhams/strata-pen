@@ -10,4 +10,4 @@
 - [ ] Measure both on real recorded drawing and writing (kept out of the repo); add the letter shapes children actually use.
 - [x] Compare the Xournal++ word model with the letter reader; retrain the reader with real adult letters.
 - [ ] More worksheets, and worksheets read from a curriculum export.
-- [ ] Use a released strata-python in place of the pinned commit (`pen_canvas`; strata-react is on its release).
+- [x] Use a released strata-python in place of the pinned commit.
