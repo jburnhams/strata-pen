@@ -5,7 +5,7 @@
 """Train the two small stroke recognisers the web app runs in the browser.
 
     uv run tools/train_recognisers.py drawings --quickdraw <folder of Quick, Draw! simplified .ndjson files>
-    uv run tools/train_recognisers.py letters
+    uv run tools/train_recognisers.py letters --uji <ujipenchars2.txt> --count 2000 --epochs 10
 
 Each writes `web/src/recognise/models/<name>.json`, which `web/src/recognise/model.ts` runs. The drawing in
 `render` is the one `web/src/recognise/raster.ts` does: change both together (`web/tests/unit/recognise.test.ts`
@@ -13,7 +13,9 @@ checks them against the samples this script writes beside the models).
 
 Quick, Draw! (https://github.com/googlecreativelab/quickdraw-dataset) is Google's, CC BY 4.0. The drawing
 model is trained on finished and half-finished drawings, because the game guesses while the child draws.
-Letters are trained only on distorted copies of `letter_shapes.py`, so they have never seen real handwriting.
+Letters are trained on distorted copies of `letter_shapes.py` and, with `--uji`, on the 40 training writers of
+UJIpenchars2 (https://archive.ics.uci.edu/dataset/177, CC BY 4.0; all adults). The other 20 writers are left
+out, to measure with.
 """
 
 import argparse
@@ -182,10 +184,64 @@ def letter_examples(job: tuple[str, int, int]) -> tuple[np.ndarray, np.ndarray, 
     return np.stack(images), np.array(extras, np.float32), np.full(count, label)
 
 
-def letters(count: int) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:
+# ---- real letters ---------------------------------------------------------------------------------------------------
+
+Example = tuple[np.ndarray, np.ndarray, np.ndarray]
+COPIES = 16
+
+
+def uji_training(path: Path) -> list[tuple[str, str, Strokes]]:
+    """The training writers' letters and digits as (character, writer, strokes)."""
+    found: list[tuple[str, str, str, Strokes]] = []
+    for line in path.read_text(encoding="latin-1").splitlines():
+        words = line.split()
+        if not words:
+            continue
+        if words[0] == "WORD":
+            split, _, writer = words[2].partition("_")
+            found.append((words[1], split, writer.split("-")[0], []))
+        elif words[0] == "POINTS":
+            values = [float(v) for v in words[words.index("#") + 1 :]]
+            found[-1][3].append(np.array(values, dtype=np.float64).reshape(-1, 2))
+    return [(c, w, s) for c, split, w, s in found if split == "trn" and len(c) == 1 and c.isascii() and c.isalnum()]
+
+
+def writer_lines(samples: list[tuple[str, str, Strokes]]) -> dict[str, tuple[float, float]]:
+    """Each writer's baseline and small-letter height. The collection's boxes are not where people wrote, so these
+    are measured from their letters with no ascender or descender."""
+    heights: dict[str, list[np.ndarray]] = {}
+    for char, writer, strokes in samples:
+        if char in "acemnorsuvwxz":
+            heights.setdefault(writer, []).append(np.concatenate(strokes)[:, 1])
+    return {
+        w: (float(np.median([y.max() for y in ys])), float(np.median([np.ptp(y) for y in ys])))
+        for w, ys in heights.items()
+    }
+
+
+def real_examples(job: tuple[int, int, Strokes, tuple[float, float]]) -> Example:
+    seed, label, strokes, (base, unit) = job
+    rng = np.random.default_rng(seed)
+    on_lines = [(s - [0, base]) / unit for s in strokes]
+    images, extras = [], []
+    for _ in range(COPIES):
+        varied = affine(rng, on_lines, 0.15, 0.2, 0.18)
+        size, rise = math.exp(rng.normal(0, 0.1)), rng.normal(0, 0.1)
+        varied = [s * size + [0, rise] for s in varied]
+        images.append(render(varied))
+        extras.append(place(varied))
+    return np.stack(images), np.array(extras, np.float32), np.full(COPIES, label)
+
+
+def letters(count: int, uji: Path | None = None) -> tuple[list[str], np.ndarray, np.ndarray, np.ndarray]:
     names = [*LETTERS, ""]
     with Pool() as pool:
         parts = pool.map(letter_examples, [(n, i, count) for i, n in enumerate(names)])
+        if uji:
+            samples = uji_training(uji)
+            lines = writer_lines(samples)
+            jobs = [(i, names.index(c), s, lines[w]) for i, (c, w, s) in enumerate(samples)]
+            parts += pool.map(real_examples, jobs, chunksize=32)
     x, extra, y = (np.concatenate([p[i] for p in parts]) for i in range(3))
     return names, x, extra, y
 
@@ -282,6 +338,7 @@ def main() -> None:
     args = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     args.add_argument("what", choices=["drawings", "letters"])
     args.add_argument("--quickdraw", type=Path, help="folder of simplified .ndjson files, one per category")
+    args.add_argument("--uji", type=Path, help="ujipenchars2.txt, to add real letters")
     args.add_argument("--count", type=int, default=5000, help="source examples per label")
     args.add_argument("--epochs", type=int, default=14)
     given = args.parse_args()
@@ -290,7 +347,7 @@ def main() -> None:
             args.error("drawings needs --quickdraw")
         data = drawings(given.quickdraw, given.count)
     else:
-        data = letters(given.count)
+        data = letters(given.count, given.uji)
     print(f"{len(data[1])} examples of {len(data[0])} labels", flush=True)
     train(*data, given.what, given.epochs)
     render_sample()
