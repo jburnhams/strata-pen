@@ -1,5 +1,5 @@
 // Strokes to the small picture the recognisers read. It is `render` in tools/train_recognisers.py: change both
-// together, or the model sees something it was not trained on (the sample test catches a drift).
+// together, or the model sees something it was not trained on (a test holds it to `models/render.sample.json`, which that script writes).
 
 /** A stroke's points in order, x right and y down, in any unit. Extra values (pressure, time) are ignored. */
 export type Ink = readonly (readonly (readonly (number | undefined)[])[])[]

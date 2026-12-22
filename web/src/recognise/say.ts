@@ -4,9 +4,9 @@ import type { Guess } from './model'
 /** Below this the best guess is no better than a shrug. */
 const WORTH_SAYING = 0.2
 
-/** "a fish", "an apple", "an ice cream"; rain and lightning take "some". */
+/** "a fish", "an apple", "an ice cream"; lightning takes "some". */
 export function named(label: string): string {
-  if (label === 'rain' || label === 'lightning') return `some ${label}`
+  if (label === 'lightning') return `some ${label}`
   return `${/^[aeiou]/.test(label) ? 'an' : 'a'} ${label}`
 }
 
@@ -14,5 +14,5 @@ export function named(label: string): string {
 export function say(guesses: readonly Guess[]): { main: string; others: string | null } {
   const [best, ...others] = guesses
   if (!best || best.chance < WORTH_SAYING) return { main: "I don't know yet. Keep drawing.", others: null }
-  return { main: `Is it ${named(best.label)}?`, others: `Or ${others.map(g => named(g.label)).join(', or ')}` }
+  return { main: `Is it ${named(best.label)}?`, others: others.length ? `Or ${others.map(g => named(g.label)).join(', or ')}` : null }
 }

@@ -9,7 +9,7 @@
 
 Each writes `web/src/recognise/models/<name>.json`, which `web/src/recognise/model.ts` runs. The drawing in
 `render` is the one `web/src/recognise/raster.ts` does: change both together (`web/tests/unit/recognise.test.ts`
-checks them against the sample this script writes beside the model).
+checks them against the samples this script writes beside the models).
 
 Quick, Draw! (https://github.com/googlecreativelab/quickdraw-dataset) is Google's, CC BY 4.0. The drawing
 model is trained on finished and half-finished drawings, because the game guesses while the child draws.
@@ -52,6 +52,20 @@ def render(strokes: Strokes) -> np.ndarray:
     t = np.clip((rel * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-9), 0, 1)
     dist = np.linalg.norm(rel - t[..., None] * d, axis=-1).min(1)
     return np.round(np.clip(HALF_WIDTH + 0.5 - dist, 0, 1) * 255).astype(np.uint8).reshape(SIZE, SIZE)
+
+
+def render_sample() -> None:
+    """A drawing and its picture, so the web test can hold `raster.ts` to `render`."""
+    around = np.linspace(0, 6.0, 25)
+    strokes = [
+        np.stack([40 + 30 * np.cos(around), 50 + 45 * np.sin(around)], axis=1),
+        np.array([[0, 0], [103, 17], [55, 96]]),
+        np.array([[90, 90]]),
+    ]
+    strokes = [np.round(s, 2) for s in strokes]
+    sample = {"ink": [s.tolist() for s in strokes], "image": render(strokes).flatten().tolist()}
+    OUT.mkdir(parents=True, exist_ok=True)
+    (OUT / "render.sample.json").write_text(json.dumps(sample) + "\n")
 
 
 def affine(rng: np.random.Generator, strokes: Strokes, turn: float, slant: float, aspect: float) -> Strokes:
@@ -279,6 +293,7 @@ def main() -> None:
         data = letters(given.count)
     print(f"{len(data[1])} examples of {len(data[0])} labels", flush=True)
     train(*data, given.what, given.epochs)
+    render_sample()
 
 
 if __name__ == "__main__":

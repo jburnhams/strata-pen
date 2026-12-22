@@ -1,14 +1,13 @@
 import { describe, expect, test } from 'vite-plus/test'
-import { characters, type Lines, read, written } from '../../src/recognise/letters'
+import { characters, LINES as lines, read, written } from '../../src/recognise/letters'
 import { logits, type PackedModel, rank, unpack } from '../../src/recognise/model'
 import drawingSample from '../../src/recognise/models/drawings.sample.json'
 import drawings from '../../src/recognise/models/drawings.json'
 import letterSample from '../../src/recognise/models/letters.sample.json'
 import letters from '../../src/recognise/models/letters.json'
+import renderSample from '../../src/recognise/models/render.sample.json'
 import { type Ink, render, SIZE } from '../../src/recognise/raster'
 import { named, say } from '../../src/recognise/say'
-
-const lines: Lines = { base: 260, unit: 100 }
 
 /** A pen's line through the corners: a point every 4 units. */
 function pen(...corners: [number, number][]): [number, number][] {
@@ -53,6 +52,12 @@ describe('the network', () => {
 })
 
 describe('render', () => {
+  test('draws what the training script draws', () => {
+    const image = render(renderSample.ink)
+    // A grey level of rounding between the two is allowed, no more.
+    renderSample.image.forEach((v, i) => expect(Math.abs(image[i]! - v)).toBeLessThanOrEqual(1))
+  })
+
   test('draws a tap as a dot in the middle', () => {
     expect(render([[[3, 3]]])[(SIZE / 2) * SIZE + SIZE / 2]).toBeGreaterThan(0)
   })
@@ -69,6 +74,10 @@ describe('characters', () => {
   test('gathers crossbars, dots and crossings, and parts letters that stand apart', () => {
     const ink = [...smallX(300), ...capitalT(0), ...smallI(200)]
     expect(characters(ink, 100).map(c => c.length)).toEqual([2, 2, 2])
+  })
+
+  test('leaves a tap far below a letter on its own', () => {
+    expect(characters([...capitalL(0), pen([20, 390], [22, 392])], 100)).toHaveLength(2)
   })
 })
 
@@ -95,11 +104,15 @@ describe('say', () => {
   test('asks about the best guess and names the others', () => {
     const guesses = [
       { label: 'apple', chance: 0.7 },
-      { label: 'rain', chance: 0.2 },
+      { label: 'lightning', chance: 0.2 },
       { label: 'fish', chance: 0.1 },
     ]
-    expect(say(guesses)).toEqual({ main: 'Is it an apple?', others: 'Or some rain, or a fish' })
+    expect(say(guesses)).toEqual({ main: 'Is it an apple?', others: 'Or some lightning, or a fish' })
     expect(named('lightning')).toBe('some lightning')
+  })
+
+  test('names no others when there are none', () => {
+    expect(say([{ label: 'cat', chance: 0.9 }]).others).toBeNull()
   })
 
   test('does not guess when nothing is likely', () => {

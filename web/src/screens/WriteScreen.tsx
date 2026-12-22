@@ -17,14 +17,13 @@ import {
   useSearchParam,
 } from 'strata-react'
 import { brushFor } from '../draw/paint'
-import { type Character, type Lines, read, written } from '../recognise/letters'
+import { type Character, LINES, read, written } from '../recognise/letters'
 import type { Model } from '../recognise/model'
 import { type Ink } from '../recognise/raster'
 import { useModel } from '../recognise/useModel'
 
 const BRUSH = brushFor('marker', '#1b1b1f', 's')
 const SHEET = { width: 800, height: 400, strokes: [] }
-export const LINES: Lines = { base: 260, unit: 100 }
 const KINDS = [
   { value: 'letters', label: 'Letters' },
   { value: 'numbers', label: 'Numbers' },

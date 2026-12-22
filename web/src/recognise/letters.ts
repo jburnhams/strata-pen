@@ -9,6 +9,9 @@ import { bounds, type Box, type Ink, render } from './raster'
 /** The writing lines in the ink's units: the baseline, and the height of a small letter above it. */
 export type Lines = { base: number; unit: number }
 
+/** The lines of the writing screen's 800×400 sheet. */
+export const LINES: Lines = { base: 260, unit: 100 }
+
 export type Read = {
   /** Which characters were allowed: a writing exercise knows whether it asked for letters or a number. */
   kind: 'letters' | 'numbers'
@@ -28,9 +31,10 @@ function touching(a: Ink[number], b: Ink[number], near: number): boolean {
 function together(a: Ink[number], b: Ink[number], unit: number): boolean {
   const [p, q] = [bounds([a]), bounds([b])]
   const tiny = (s: Box) => s.right - s.left < 0.25 * unit && s.bottom - s.top < 0.25 * unit
-  // The dot of an i or j sits clear of its stem, a little to one side.
-  if (tiny(p) || tiny(q)) return Math.min(p.right, q.right) - Math.max(p.left, q.left) > -0.25 * unit
   const overlap = Math.min(p.right, q.right) - Math.max(p.left, q.left)
+  // The dot of an i or j sits clear of its stem, a little to one side and not far above it.
+  const apart = Math.max(p.top, q.top) - Math.min(p.bottom, q.bottom)
+  if (tiny(p) || tiny(q)) return overlap > -0.25 * unit && apart < unit
   const narrow = Math.max(Math.min(p.right - p.left, q.right - q.left), 0.3 * unit)
   // Points are dense from a pen (every few units), so nearest points stand in for nearest lines.
   return overlap > 0.35 * narrow || touching(a, b, 0.12 * unit)
