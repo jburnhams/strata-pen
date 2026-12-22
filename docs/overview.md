@@ -28,7 +28,7 @@ Scenes are this app's own. Published schemes' pictures are copyrighted and stay 
 
 `src/app/exercises.py` declares the sheets: a trace is a `TraceTask` over grey guide lines, scored on how much of the line was followed and how much ink stayed on it; colouring in is a `ShadeTask` drawn with a wide crayon, scored on how full the shape is and how much ink stayed inside. The shapes are this app's own and every tolerance has only been tried on made-up strokes.
 
-Each answer, worksheet or exercise, is kept with the raw `strata.ink` recording (every sample with pressure and tilt, cancelled contacts, undo; strata-react `createInkRecorder`, read by `strata_python.ink_recording`), so tolerances can be tuned on real attempts and later activities (guided letters) can reuse them.
+Each answer, worksheet or exercise, is kept (while recording is on) with the raw `strata.ink` recording (every sample with pressure and tilt, cancelled contacts, undo; strata-react `createInkRecorder`, read by `strata_python.ink_recording`), so tolerances can be tuned on real attempts and later activities (guided letters) can reuse them.
 
 ## The app
 

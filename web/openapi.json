@@ -709,6 +709,15 @@
       "title": "Id",
       "type": "string"
      },
+     "kind": {
+      "enum": [
+       "worksheet",
+       "trace",
+       "colour"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
      "questions": {
       "items": {
        "$ref": "#/components/schemas/Question"
@@ -729,6 +738,7 @@
     "required": [
      "id",
      "title",
+     "kind",
      "art",
      "questions",
      "stimulus"

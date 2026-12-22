@@ -28,7 +28,7 @@ function Choose({ sheets }: { sheets: Worksheet[] }) {
   const tiles = sheets.map(s => ({
     value: s.id,
     label: s.title,
-    picture: (s.stimulus as { line_width?: number }).line_width ? <Paintbrush /> : <PenLine />,
+    picture: s.kind === 'colour' ? <Paintbrush /> : <PenLine />,
   }))
   return (
     <div className="grid gap-3">

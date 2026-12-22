@@ -429,6 +429,11 @@ export interface components {
             art: components["schemas"]["Art"][];
             /** Id */
             id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "worksheet" | "trace" | "colour";
             /** Questions */
             questions: components["schemas"]["Question"][];
             /** Stimulus */

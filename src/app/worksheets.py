@@ -27,6 +27,9 @@ MAX_RESPONSE_BYTES = 1_000_000
 MAX_RECORDING_BYTES = 4_000_000
 
 
+SheetKind = Literal["worksheet", "trace", "colour"]
+
+
 class Art(ApiModel):
     """One printed thing that is not an object of the scene."""
 
@@ -48,6 +51,7 @@ class WorksheetOut(ApiModel):
 
     id: str
     title: str
+    kind: SheetKind
     art: list[Art]
     questions: list[Question]
     stimulus: dict[str, Any]  # strata-react's `PenCanvasStimulus`
@@ -106,15 +110,26 @@ class AnswerIn(BaseModel):
 
 class Sheet:
     def __init__(
-        self, ident: str, title: str, params: pen_canvas.CanvasParams, art: list[Art], questions: list[Question]
+        self,
+        ident: str,
+        title: str,
+        params: pen_canvas.CanvasParams,
+        art: list[Art],
+        questions: list[Question],
+        kind: SheetKind = "worksheet",
     ) -> None:
+        self.kind: SheetKind = kind
         self.id, self.title, self.params, self.art, self.questions = ident, title, params, art, questions
 
 
+def circle_points(x: float, y: float, r: float, steps: int, start: float = 0) -> list[tuple[float, float]]:
+    """A circle as a polygon, clockwise on screen from `start` radians (0 is three o'clock), not closed."""
+    turn = [start + math.tau * i / steps for i in range(steps)]
+    return [(round(x + r * math.cos(a), 1), round(y + r * math.sin(a), 1)) for a in turn]
+
+
 def _circle(key: str, kind: str, x: float, y: float, r: float) -> pen_canvas.SceneObject:
-    steps = 32
-    shape = [(x + r * math.cos(math.tau * i / steps), y + r * math.sin(math.tau * i / steps)) for i in range(steps)]
-    return pen_canvas.SceneObject(id=key, kind=kind, shape=[(round(a, 1), round(b, 1)) for a, b in shape])
+    return pen_canvas.SceneObject(id=key, kind=kind, shape=circle_points(x, y, r, 32))
 
 
 # Where this sheet is more or less forgiving than the library's defaults. First guesses: none has been tried on a child.
@@ -197,6 +212,7 @@ def everything(sheets: dict[str, Sheet] | None = None) -> list[WorksheetOut]:
         WorksheetOut(
             id=s.id,
             title=s.title,
+            kind=s.kind,
             art=s.art,
             questions=s.questions,
             stimulus=pen_canvas.stimulus(s.params),

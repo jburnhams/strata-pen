@@ -8,7 +8,7 @@ import math
 
 from strata_python import pen_canvas
 
-from app.worksheets import Question, Sheet
+from app.worksheets import Question, Sheet, circle_points
 
 # The crayon for colouring in, and the marking's brush: half of it, so what is scored is what is seen.
 CRAYON = 36
@@ -17,10 +17,10 @@ CRAYON_TOLERANCES = pen_canvas.Tolerances(brush_radius=CRAYON / 2)
 Path = list[tuple[float, float]]
 
 
-def _ring(x: float, y: float, r: float, n: int = 48) -> Path:
-    """A closed circle from the top, clockwise."""
-    turn = [math.tau * i / n for i in range(n + 1)]
-    return [(round(x + r * math.sin(a), 1), round(y - r * math.cos(a), 1)) for a in turn]
+def _ring(x: float, y: float, r: float) -> Path:
+    """A closed circle from the top, to be traced."""
+    points = circle_points(x, y, r, 48, start=-math.pi / 2)
+    return [*points, points[0]]
 
 
 def _trace(ident: str, title: str, ask: str, paths: list[Path]) -> Sheet:
@@ -36,7 +36,7 @@ def _trace(ident: str, title: str, ask: str, paths: list[Path]) -> Sheet:
         instruction=ask,
         tasks=[pen_canvas.TraceTask(id=ident, paths=paths, tolerance=30, coverage=0.85)],
     )
-    return Sheet(ident, title, params, [], [Question(id=ident, ask=ask)])
+    return Sheet(ident, title, params, [], [Question(id=ident, ask=ask)], kind="trace")
 
 
 def _colour(ident: str, title: str, ask: str, shapes: list[Path]) -> Sheet:
@@ -52,7 +52,7 @@ def _colour(ident: str, title: str, ask: str, shapes: list[Path]) -> Sheet:
         tolerances=CRAYON_TOLERANCES,
         tasks=[pen_canvas.ShadeTask(id=ident, targets=ids, coverage=0.75, inside=0.85, edge=10)],
     )
-    return Sheet(ident, title, params, [], [Question(id=ident, ask=ask)])
+    return Sheet(ident, title, params, [], [Question(id=ident, ask=ask)], kind="colour")
 
 
 def _star(x: float, y: float, r: float) -> Path:

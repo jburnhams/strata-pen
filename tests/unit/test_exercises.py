@@ -68,4 +68,6 @@ def test_the_web_mock_serves_the_sheets_the_server_does():
     """Regenerate web/src/mocks/exercises.json from `worksheets.everything(EXERCISES)` when a sheet changes."""
     kept = json.loads((Path(__file__).parents[2] / "web/src/mocks/exercises.json").read_text())
     server = {s.id: s.model_dump(mode="json") for s in worksheets.everything(exercises.EXERCISES)}
+    # Two are enough for the screen: one to trace and one to colour.
+    assert [s["id"] for s in kept] == ["line", "house"]
     assert kept == [server[s["id"]] for s in kept]
