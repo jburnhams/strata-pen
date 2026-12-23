@@ -1,6 +1,6 @@
 """The app's records: SQLAlchemy models, migrated by Alembic (`src/app/migrations/`, declared in `src/app/strata-db.toml`).
 
-Two tables: the pictures kept in the gallery, and the worksheet answers kept for marking again. Drawings are JSON text
+Three tables: the pictures kept in the gallery, the worksheet answers kept for marking again, and every sitting. Drawings are JSON text
 (`app.drawing.Drawing`), never read by SQL, so plain `Text` keeps them portable between SQLite and Postgres. Each
 model change comes with a reviewed revision: `uv run strata-db revision -m "..."`, and `uv run strata-db check` (CI)
 fails when models and migrations disagree."""
@@ -46,3 +46,21 @@ class Answer(Base):
     created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True))
     # The raw `strata.ink` recording (every sample, pressure, tilt, undo): what tolerances are tuned against.
     recording: Mapped[str | None] = mapped_column(Text, default=None)
+
+
+class Sitting(Base):
+    """One drawing, game, piece of writing or unmarked sheet, as it last was (`app.sittings`). `data` is an
+    `app.drawing.Drawing`, or for a sheet `PenCanvas`'s response; `outcome` is what the app made of it."""
+
+    __tablename__ = "sessions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, init=False)
+    key: Mapped[str] = mapped_column(
+        String(64), unique=True
+    )  # the browser's name for it, so it can be brought up to date
+    kind: Mapped[str] = mapped_column(String(16))
+    context: Mapped[str] = mapped_column(String(64))
+    data: Mapped[str] = mapped_column(Text)
+    outcome: Mapped[str] = mapped_column(Text)
+    created: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True))
+    updated: Mapped[datetime.datetime] = mapped_column(DateTime(timezone=True))

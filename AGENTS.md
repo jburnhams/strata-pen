@@ -61,7 +61,7 @@ Prefer real code over mocks. A test that runs the real thing finds the bugs that
 
 ## Database
 
-The app keeps pictures and worksheet answers in a database through `strata_python.db` (read strata-python's README, "Database", and do not restate it here). The rules that matter to an agent:
+The app keeps pictures, worksheet answers and every sitting in a database through `strata_python.db` (read strata-python's README, "Database", and do not restate it here). The rules that matter to an agent:
 
 - The declaration is `src/app/strata-db.toml` (pointed to from `[tool.strata-db] file = ...` in `pyproject.toml`), with the Alembic revisions in `src/app/migrations/` beside it, so both ship in the wheel and `Project.load(__file__)` finds them from an installed app.
 - Where the data is: `STRATA_DB_URL` or `PEN_DATABASE_URL` (the shared Postgres in a deployment: one database, one schema per app, never a database per app, since Postgres cannot join across databases), else a SQLite file in the app's home (`~/.pen/pen.db`). The server opens it on the first request that needs it (`add_database`), routes take a `DbSession`, and the CLI uses `db.session()`. Never put a URL with credentials in the repo.

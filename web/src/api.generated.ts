@@ -91,6 +91,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sessions/{key}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Put Session */
+        put: operations["put_session_api_sessions__key__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings": {
         parameters: {
             query?: never;
@@ -404,6 +421,31 @@ export interface components {
             /** Version */
             version: string | null;
         };
+        /** SittingIn */
+        SittingIn: {
+            /**
+             * Context
+             * @default
+             */
+            context: string;
+            drawing?: components["schemas"]["Drawing"] | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "draw" | "guess" | "write" | "sheet";
+            /** Outcome */
+            outcome?: string[];
+            /** Response */
+            response?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /** SittingKept */
+        SittingKept: {
+            /** Kept */
+            kept: boolean;
+        };
         /** StrataPenSystemInfo */
         StrataPenSystemInfo: {
             /** Commit */
@@ -704,6 +746,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PictureSummary"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    put_session_api_sessions__key__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                key: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SittingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SittingKept"];
                 };
             };
             /** @description Validation Error */

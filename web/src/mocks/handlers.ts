@@ -15,6 +15,7 @@ export const mock = {
   settings: { ...defaultSettings } as Settings,
   pictures: [...pictures] as PictureOut[],
   answers: [] as unknown[],
+  sessions: {} as Record<string, unknown>,
 }
 
 /** Back to the healthy state: call between tests and stories. */
@@ -22,6 +23,7 @@ export function resetMock() {
   mock.settings = { ...defaultSettings }
   mock.pictures = [...pictures]
   mock.answers = []
+  mock.sessions = {}
 }
 
 // Matched as paths, so they answer whatever origin and base the app runs under.
@@ -38,6 +40,7 @@ export const paths = {
   exercises: '/api/exercises',
   answers: '/api/worksheets/:id/answers',
   guess: '/api/guess',
+  session: '/api/sessions/:key',
 } as const
 
 const summary = ({ id, thumbnail, updated }: PictureOut) => ({ id, thumbnail, updated })
@@ -51,6 +54,10 @@ async function keep(request: Request, id: number) {
 }
 
 export const handlers = [
+  http.put(at(paths.session), async ({ request, params }) => {
+    mock.sessions[String(params.key)] = await request.json()
+    return HttpResponse.json({ kept: true })
+  }),
   // No second opinion, as a server that has not fetched its model yet answers.
   http.post(at(paths.guess), () => HttpResponse.json({ scores: null })),
   http.get(at(paths.health), () => HttpResponse.json({ ok: true, version: systemStatus.version, commit: systemStatus.commit })),
@@ -106,6 +113,7 @@ export const changeFails = http.put(at(paths.picture), down)
 export const removeFails = http.delete(at(paths.picture), down)
 export const worksheetsError = http.get(at(paths.worksheets), down)
 export const exercisesError = http.get(at(paths.exercises), down)
+export const sessionFails = http.put(at(paths.session), down)
 export const checkFails = http.post(at(paths.answers), down)
 
 export const systemLoading = http.get(at(paths.system), () => delay('infinite'))
