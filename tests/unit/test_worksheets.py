@@ -59,7 +59,7 @@ def test_an_answer_from_before_the_event_log_is_kept_but_not_marked_again(client
 
 
 def test_recording_off_marks_without_keeping(client: TestClient):
-    assert client.put("/api/settings", json={"record": "off"}).json() == {"record": "off"}
+    assert client.put("/api/settings", json={"record": "off"}).json() == {"record": "off", "second_opinion": "on"}
     assert client.post("/api/worksheets/picnic/answers", json=answer([])).json()["answer_id"] is None
     with db.session() as s:
         assert worksheets.answers(s) == []

@@ -9,9 +9,12 @@ description = "A drawing and worksheet web app for pen, finger and mouse (FastAP
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
+    "numpy>=1.26",
     # The shared server code (settings, web serving, CLI commands, contracts, the database, the test plugin and the gate).
     # It brings FastAPI, uvicorn and pydantic at the versions it was tested with; [db] adds SQLAlchemy, Alembic and psycopg.
     # From 1.0 on only a major release may break, so cap below the next major; dependabot moves the lock inside the range.
+    "onnxruntime>=1.20",
+    "pillow>=10",
     "strata-python[db]>=1.0.22,<2",
     "tzdata; sys_platform == 'win32'",   # IANA timezone database, needed on Windows for zoneinfo
 ]
@@ -34,7 +37,7 @@ artifacts = ["src/app/server/static/**"]
 [tool.pytest.ini_options]
 pythonpath = ["tests/utils"]
 strata_env_prefix = "PEN"                 # strata-python plugin: PEN_HOME and PEN_DATA point into a tmp dir for every test
-strata_tuning_vars = ["PEN_RECORD"]    # removed from the environment for every test
+strata_tuning_vars = ["PEN_RECORD", "PEN_SECOND_OPINION"]    # removed from the environment for every test
 testpaths = ["tests/unit"]
 addopts = "-ra --timeout=300 --strict-markers --strict-config --import-mode=importlib"   # importlib: tests/unit and tests/integration may share file names
 filterwarnings = ["ignore:Using `httpx` with `starlette.testclient`"]       # TestClient noise from the installed starlette; remove when the dependency moves on

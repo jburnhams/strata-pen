@@ -4,7 +4,7 @@ import exercisesJson from './exercises.json'
 import worksheetJson from './worksheet.json'
 import type { PictureOut, Settings, SystemStatus, Worksheet } from '../api'
 
-export const defaultSettings: Settings = { record: 'on' }
+export const defaultSettings: Settings = { record: 'on', second_opinion: 'on' }
 
 const brush = (colour: string, width: number) => ({
   kind: 'marker' as const,

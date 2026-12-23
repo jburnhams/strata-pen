@@ -1,18 +1,20 @@
 // The one question: "What am I drawing?" The child draws and the app guesses after every line, changing its
-// mind as the picture grows. It is a game, not a mark: nothing is kept or sent, and it may be wrong out loud.
+// mind as the picture grows. It is a game, not a mark: nothing is kept, and it may be wrong out loud. The lines go
+// only to this app's own server, for its second opinion.
 import { Eraser, Images, Palette, Undo2 } from 'lucide-react'
 import { useMemo } from 'react'
 import { Button, ButtonLink, DataView, EmptyState, IconButton, SketchPad, Skeleton, useCommands, useDrawing } from 'strata-react'
 import { brushFor } from '../draw/paint'
-import { logits, type Model, rank } from '../recognise/model'
-import { type Ink, render } from '../recognise/raster'
+import type { Guesser } from '../recognise/guesser'
+import type { Ink } from '../recognise/raster'
+import { Things } from '../recognise/Things'
 import { say } from '../recognise/say'
-import { useModel } from '../recognise/useModel'
+import { useGuesser, useGuesses } from '../recognise/useGuesses'
 
 const BRUSH = brushFor('marker', '#1b1b1f', 's')
 
 export function GuessScreen() {
-  const model = useModel('drawings')
+  const guesser = useGuesser()
   const state = useDrawing({ initial: { width: 0, height: 0, strokes: [] } })
   useCommands(state.history.commands)
   const ink: Ink = useMemo(() => state.drawing.strokes.map(s => s.points), [state.drawing.strokes])
@@ -39,12 +41,17 @@ export function GuessScreen() {
         </div>
       </div>
       <DataView
-        state={model}
+        state={guesser}
         isEmpty={() => false}
         skeleton={<Skeleton className="h-10 w-full" />}
         empty={<EmptyState title="No guesser">The guessing model is missing.</EmptyState>}
       >
-        {loaded => <Guesses model={loaded} ink={ink} />}
+        {loaded => (
+          <div className="grid justify-items-center">
+            <Guesses guesser={loaded} ink={ink} />
+            <Things labels={loaded.labels} />
+          </div>
+        )}
       </DataView>
       <div className="min-h-0 flex-1 rounded-surface bg-muted">
         <SketchPad state={state} label="My drawing" brush={BRUSH} />
@@ -53,8 +60,9 @@ export function GuessScreen() {
   )
 }
 
-function Guesses({ model, ink }: { model: Model; ink: Ink }) {
-  const said = useMemo(() => (ink.length ? say(rank(model, logits(model, render(ink))).slice(0, 3)) : null), [model, ink])
+function Guesses({ guesser, ink }: { guesser: Guesser; ink: Ink }) {
+  const guesses = useGuesses(guesser, ink)
+  const said = guesses && say(guesses.slice(0, 3))
   return (
     <div role="status" className="grid min-h-16 content-center justify-items-center text-center">
       {said ? (

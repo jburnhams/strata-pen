@@ -20,6 +20,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/guess": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Guess */
+        post: operations["post_guess_api_guess_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/health": {
         parameters: {
             query?: never;
@@ -265,6 +282,24 @@ export interface components {
             /** Total Bytes */
             total_bytes: number | null;
         };
+        /**
+         * GuessIn
+         * @description The strokes of a drawing so far, y down, in any unit.
+         */
+        GuessIn: {
+            /** Strokes */
+            strokes: number[][][];
+        };
+        /**
+         * GuessOut
+         * @description The log of each thing's chance, or null when there is no second opinion to give.
+         */
+        GuessOut: {
+            /** Scores */
+            scores: {
+                [key: string]: number;
+            } | null;
+        };
         /** HTTPValidationError */
         HTTPValidationError: {
             /** Detail */
@@ -298,6 +333,11 @@ export interface components {
              * @enum {string}
              */
             record: "on" | "off";
+            /**
+             * Second Opinion
+             * @enum {string}
+             */
+            second_opinion: "on" | "off";
         };
         /** PictureIn */
         PictureIn: {
@@ -468,6 +508,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["WorksheetOut"][];
+                };
+            };
+        };
+    };
+    post_guess_api_guess_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GuessIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GuessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

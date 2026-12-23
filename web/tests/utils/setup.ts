@@ -1,3 +1,4 @@
+import { InThreadWorker } from './worker'
 import { cleanup } from '@testing-library/react'
 import { afterAll, afterEach, beforeAll } from 'vite-plus/test'
 import '@testing-library/jest-dom/vitest'
@@ -17,3 +18,5 @@ afterEach(() => {
   document.documentElement.classList.remove('dark')
 })
 afterAll(() => server.close())
+
+globalThis.Worker = InThreadWorker as unknown as typeof Worker

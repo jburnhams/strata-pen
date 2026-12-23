@@ -253,6 +253,61 @@
     "title": "Folder",
     "type": "object"
    },
+   "GuessIn": {
+    "description": "The strokes of a drawing so far, y down, in any unit.",
+    "properties": {
+     "strokes": {
+      "items": {
+       "items": {
+        "items": {
+         "maximum": 1000000.0,
+         "minimum": -1000000.0,
+         "type": "number"
+        },
+        "maxItems": 4,
+        "minItems": 2,
+        "type": "array"
+       },
+       "maxItems": 20000,
+       "minItems": 1,
+       "type": "array"
+      },
+      "maxItems": 2000,
+      "minItems": 1,
+      "title": "Strokes",
+      "type": "array"
+     }
+    },
+    "required": [
+     "strokes"
+    ],
+    "title": "GuessIn",
+    "type": "object"
+   },
+   "GuessOut": {
+    "description": "The log of each thing's chance, or null when there is no second opinion to give.",
+    "properties": {
+     "scores": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "number"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Scores"
+     }
+    },
+    "required": [
+     "scores"
+    ],
+    "title": "GuessOut",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -335,10 +390,19 @@
       ],
       "title": "Record",
       "type": "string"
+     },
+     "second_opinion": {
+      "enum": [
+       "on",
+       "off"
+      ],
+      "title": "Second Opinion",
+      "type": "string"
      }
     },
     "required": [
-     "record"
+     "record",
+     "second_opinion"
     ],
     "title": "PenSettings",
     "type": "object"
@@ -774,6 +838,44 @@
      }
     },
     "summary": "Get Exercises"
+   }
+  },
+  "/api/guess": {
+   "post": {
+    "operationId": "post_guess_api_guess_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/GuessIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GuessOut"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Post Guess"
    }
   },
   "/api/health": {

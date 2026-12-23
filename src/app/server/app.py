@@ -11,6 +11,7 @@ error answers ({detail, payload}) and the web app's pages. This app's own routes
     DELETE /api/pictures/{id}               remove one
     GET /api/worksheets                     the printed scenes and their questions, without answers
     GET /api/exercises                      the tracing and colouring-in sheets, answered like a worksheet
+    POST /api/guess {strokes}               the guessing game's second opinion (kept nowhere)
     POST /api/worksheets/{id}/answers {drawing, events}   mark what was drawn (and keep it, unless recording is off)
 
 Every other path serves the web app (`src/app/server/static/index.html` when built with `cd web && npm run build`,
@@ -26,7 +27,7 @@ from sqlalchemy.orm import Session
 from strata_python import web
 from strata_python.db.web import DbSession, add_database
 
-from app import __version__, db, exercises, pictures, settings, system, worksheets
+from app import __version__, db, exercises, pictures, second_opinion, settings, system, worksheets
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATIC = os.path.join(HERE, "static")
@@ -80,6 +81,10 @@ def create_app() -> FastAPI:
     @app.get("/api/exercises")
     def get_exercises() -> list[worksheets.WorksheetOut]:
         return worksheets.everything(exercises.EXERCISES)
+
+    @app.post("/api/guess")
+    def post_guess(b: second_opinion.GuessIn) -> second_opinion.GuessOut:
+        return second_opinion.guess(b)
 
     web.add_web(app, STATIC, LANDING)  # last: its catch-all serves the web app at every other path
     return app

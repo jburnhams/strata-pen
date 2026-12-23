@@ -4,9 +4,38 @@ import type { Guess } from './model'
 /** Below this the best guess is no better than a shrug. */
 const WORTH_SAYING = 0.2
 
-/** "a fish", "an apple", "an ice cream"; lightning takes "some". */
+/** Things English does not count one by one. */
+const SOME = new Set(['grass', 'lightning', 'rain'])
+/** Names that are already plural, or a pair. */
+const PLURAL = new Set([
+  'binoculars',
+  'drums',
+  'eyeglasses',
+  'flip flops',
+  'grapes',
+  'headphones',
+  'matches',
+  'pants',
+  'peas',
+  'pliers',
+  'rollerskates',
+  'scissors',
+  'shorts',
+  'stairs',
+  'stitches',
+])
+/** Names that are not of "a" kind of thing. */
+const AS_IS: Record<string, string> = {
+  'The Eiffel Tower': 'the Eiffel Tower',
+  'The Great Wall of China': 'the Great Wall of China',
+  'The Mona Lisa': 'the Mona Lisa',
+  underwear: 'some underwear',
+}
+
+/** "a fish", "an apple", "some scissors". */
 export function named(label: string): string {
-  if (label === 'lightning') return `some ${label}`
+  if (AS_IS[label]) return AS_IS[label]
+  if (SOME.has(label) || PLURAL.has(label)) return `some ${label}`
   return `${/^[aeiou]/.test(label) ? 'an' : 'a'} ${label}`
 }
 
