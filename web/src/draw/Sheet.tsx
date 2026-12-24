@@ -49,7 +49,7 @@ export function Sheet({ sheet }: { sheet: Worksheet }) {
   const allRight = marked !== null && right === marked.results.length
 
   return (
-    <div className="grid gap-3">
+    <div className="grid grid-cols-1 gap-3">
       {/* Never wider than lets the whole sheet (10:7) fit on a short screen. */}
       <div className="mx-auto w-full" style={{ maxWidth: 'calc(70dvh * 10 / 7)' }}>
         <PenCanvas

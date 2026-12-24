@@ -18,7 +18,7 @@ export const product = 'Strata Pen'
 export function Layout() {
   return (
     <AppShell product={product} nav={nav}>
-      <div className="grid max-w-5xl gap-8 pb-16">
+      <div className="grid max-w-5xl grid-cols-1 gap-8 pb-16">
         <Outlet />
       </div>
     </AppShell>
