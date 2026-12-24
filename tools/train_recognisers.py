@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.13"
 # dependencies = ["numpy", "jax[cpu]"]
 # ///
 """Train the letter reader the web app runs in the browser (the drawing guesser is `train_guesser.py`).
