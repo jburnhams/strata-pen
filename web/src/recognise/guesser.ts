@@ -1,12 +1,13 @@
 // The drawing guesser runs in a worker (worker.ts): its arithmetic takes a few tens of milliseconds, which on the
 // page's own thread would hold up the start of the next line.
-export type Guesser = { labels: string[]; score(image: Uint8Array): Promise<Float32Array> }
+/** `size` is the side of the picture the model reads. */
+export type Guesser = { labels: string[]; size: number; score(image: Uint8Array): Promise<Float32Array> }
 
 export type Ask = { id: number; image: Uint8Array }
-export type Answer = { id: number; labels: string[] } | { id: number; scores: Float32Array }
+export type Answer = { id: number; labels: string[]; size: number } | { id: number; scores: Float32Array }
 
 type Waiting = { done: (scores: Float32Array) => void; failed: (error: Error) => void }
-type Live = { labels: string[]; score: Guesser['score'] }
+type Live = { labels: string[]; size: number; score: Guesser['score'] }
 
 function spawn(dead: () => void): Promise<Live> {
   const worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })
@@ -29,6 +30,7 @@ function spawn(dead: () => void): Promise<Live> {
       }
       ready({
         labels: data.labels,
+        size: data.size,
         score: image =>
           new Promise((done, failed) => {
             waiting.set(++next, { done, failed })
@@ -43,6 +45,6 @@ export async function loadGuesser(): Promise<Guesser> {
   let live: Promise<Live> | null = null
   // A worker that dies is replaced at the next drawing, so one crash does not end the guessing.
   const start = () => (live ??= spawn(() => (live = null)))
-  const { labels } = await start()
-  return { labels, score: async image => (await start()).score(image) }
+  const { labels, size } = await start()
+  return { labels, size, score: async image => (await start()).score(image) }
 }

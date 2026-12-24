@@ -12,7 +12,7 @@ export type Scope = {
 export function start(scope: Scope) {
   const model = unpack(packed as PackedModel)
   scope.onmessage = ({ data }) => scope.postMessage({ id: data.id, scores: logits(model, data.image) })
-  scope.postMessage({ id: 0, labels: model.labels })
+  scope.postMessage({ id: 0, labels: model.labels, size: model.size })
 }
 
 if ('WorkerGlobalScope' in globalThis) start(globalThis as unknown as Scope)

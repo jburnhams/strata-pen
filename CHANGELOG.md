@@ -2,6 +2,14 @@
 
 Newest first, grouped by day. One entry per change, in the same commit or PR as the change.
 
+## 2026-12-24
+
+**Better drawing guessers.** Jonathan asked for both the browser model and a bigger server one to be improved, with more data.
+- The browser guesser is a new network (depthwise-separable, 48x48 picture, 1.3 million weights, 1.8 MB) trained on 30,000 Quick, Draw! drawings a thing (was 5,000), with childlike distortion: on children's drawings its first guess is right 49% of the time among 345 things (was 33%), and on Quick, Draw! 79% (was 77%). The committed weights also learned from Long et al.'s children's drawings, so they are CC BY-NC-SA 4.0, non-commercial (see `NOTICE`); no drawings are in the repository. Scores and method: `docs/guessing-models.md`.
+- A server model of our own (64x64, 18 MB) is used in place of DeiT when its file is in the app's home; it is not published yet, and counts for 0.75 of the average (`share` in `POST /api/guess`; `second_opinion.py`, `combine.ts`, `openapi.json`, `guess_labels_own.json`).
+- `web/src/recognise/`: `model.ts` runs a listed model (grouped and strided convolutions, adds, averaging) with a faster path for 1x1 convolutions; `raster.ts` draws at the model's size; new weights and sample.
+- **new** `tools/train_guesser.py`, `tools/guesser/`; the drawing half of `tools/train_recognisers.py` is gone (it now trains only the letter reader). `NOTICE`: the children's drawings.
+
 ## 2026-12-23
 
 **macOS CI runs in its own workflow, so nothing waits for it**
