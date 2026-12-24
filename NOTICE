@@ -4,7 +4,7 @@ Structure, build configuration, test harness and conventions extracted from stra
 
 Drawing guesser (web/src/recognise/models/drawings.json, and our server model): trained on the Quick, Draw! dataset, Copyright Google, CC BY 4.0, https://github.com/googlecreativelab/quickdraw-dataset
 
-Children's drawings (not in this repository), used to measure the drawing guessers and optionally to train them: Long, Fan, Huey, Chai and Frank, "Parallel developmental changes in children's production and recognition of line drawings of visual concepts", Nature Communications 2024, https://osf.io/qymjr
+Children's drawings (not in this repository), used to measure the drawing guessers and to train them. The committed web/src/recognise/models/drawings.json and our server model learned from them; those weights are CC BY-NC-SA 4.0 (non-commercial, share alike), not under this repository's other terms. The data: Long, Fan, Huey, Chai and Frank, "Parallel developmental changes in children's production and recognition of line drawings of visual concepts", Nature Communications 2024, https://osf.io/qymjr
 
 Drawing guesser's second opinion (fetched at run time, not in this repository): DeiT tiny fine-tuned on Quick, Draw!, Apache License 2.0, https://huggingface.co/JoshuaKelleyDs/quickdraw-DeiT-Distilled-tiny-finetune
 

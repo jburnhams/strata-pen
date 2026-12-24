@@ -13,8 +13,7 @@ Each step can also be run by itself (`fetch`, `pack`, `train`, `export`). `docs/
 data is, its licences and what came of it.
 
 `--children` takes `full_dataset_with_strokes/*.csv` of Long et al.'s children's drawings. A model trained with them
-is **not for publishing** without reading their licence: see the docs. To train the browser model as committed, leave
-`--children` out and use `pack`, then `train --arch mobile`, then `export --arch mobile` (no teacher). `--captured` is our own drawings: one
+is **not for publishing** without reading their licence: see the docs. The committed browser model was trained with them. `--captured` is our own drawings: one
 `<thing>.ndjson` per thing, lines of Quick, Draw!'s simplified shape (`{"recognized": true, "drawing": [[xs, ys],
 ...]}`); they are private and stay on this machine.
 """
