@@ -18,14 +18,14 @@ describe('combine', () => {
   test("keeps the browser's own chance for a thing the server does not name", () => {
     // With only 'dog' named, 'cat' keeps its own chance for both halves of the average.
     const own = Math.exp(2) / (Math.exp(2) + Math.exp(1) + 1)
-    const [cat, dog] = combine(labels, Float32Array.of(2, 1, 0), { dog: Math.log(0.5) })
+    const [cat, dog] = combine(labels, Float32Array.of(2, 1, 0), { scores: { dog: Math.log(0.5) } })
     const dogJoined = Math.sqrt(0.5 * (own / Math.E))
     expect(cat!.chance / dog!.chance).toBeCloseTo(own / dogJoined)
   })
 
   test('lets the server change its mind', () => {
     const second = { cat: Math.log(0.05), dog: Math.log(0.9), 'animal migration': Math.log(0.05) }
-    const guesses = combine(labels, Float32Array.of(2, 1, 0), second)
+    const guesses = combine(labels, Float32Array.of(2, 1, 0), { scores: second, share: 0.75 })
     expect(guesses[0]!.label).toBe('dog')
     expect(guesses[0]!.chance + guesses[1]!.chance).toBeCloseTo(1)
   })

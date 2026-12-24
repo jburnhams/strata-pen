@@ -23,14 +23,14 @@ export function bounds(ink: Ink): Box {
   return box
 }
 
-/** The ink scaled to fit a SIZE×SIZE byte picture, centred and anti-aliased. */
-export function render(ink: Ink): Uint8Array {
-  const image = new Uint8Array(SIZE * SIZE)
+/** The ink scaled to fit a `size`×`size` byte picture, centred and anti-aliased; margin and line grow with `size`. */
+export function render(ink: Ink, size = SIZE): Uint8Array {
+  const image = new Uint8Array(size * size)
   const { left, top, right, bottom } = bounds(ink)
-  const scale = (SIZE - 2 * MARGIN) / Math.max(right - left, bottom - top, 1e-6)
-  const dx = SIZE / 2 - ((left + right) / 2) * scale
-  const dy = SIZE / 2 - ((top + bottom) / 2) * scale
-  const reach = HALF_WIDTH + 0.5
+  const scale = (size - (2 * MARGIN * size) / SIZE) / Math.max(right - left, bottom - top, 1e-6)
+  const dx = size / 2 - ((left + right) / 2) * scale
+  const dy = size / 2 - ((top + bottom) / 2) * scale
+  const reach = (HALF_WIDTH * size) / SIZE + 0.5
   for (const stroke of ink) {
     for (let i = 0; i < Math.max(1, stroke.length - 1); i++) {
       const from = stroke[i]!
@@ -40,15 +40,15 @@ export function render(ink: Ink): Uint8Array {
       const vx = to[0]! * scale + dx - ax
       const vy = to[1]! * scale + dy - ay
       const norm = Math.max(vx * vx + vy * vy, 1e-9)
-      const x1 = Math.min(SIZE - 1, Math.ceil(Math.max(ax, ax + vx) + reach))
-      const y1 = Math.min(SIZE - 1, Math.ceil(Math.max(ay, ay + vy) + reach))
+      const x1 = Math.min(size - 1, Math.ceil(Math.max(ax, ax + vx) + reach))
+      const y1 = Math.min(size - 1, Math.ceil(Math.max(ay, ay + vy) + reach))
       for (let y = Math.max(0, Math.floor(Math.min(ay, ay + vy) - reach)); y <= y1; y++)
         for (let x = Math.max(0, Math.floor(Math.min(ax, ax + vx) - reach)); x <= x1; x++) {
           const px = x + 0.5 - ax
           const py = y + 0.5 - ay
           const t = Math.max(0, Math.min(1, (px * vx + py * vy) / norm))
           const value = Math.round(Math.max(0, Math.min(1, reach - Math.hypot(px - t * vx, py - t * vy))) * 255)
-          if (value > image[y * SIZE + x]!) image[y * SIZE + x] = value
+          if (value > image[y * size + x]!) image[y * size + x] = value
         }
     }
   }

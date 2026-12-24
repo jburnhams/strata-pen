@@ -316,6 +316,11 @@ export interface components {
             scores: {
                 [key: string]: number;
             } | null;
+            /**
+             * Share
+             * @default 0.5
+             */
+            share: number;
         };
         /** HTTPValidationError */
         HTTPValidationError: {

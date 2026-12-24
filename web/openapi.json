@@ -300,10 +300,16 @@
        }
       ],
       "title": "Scores"
+     },
+     "share": {
+      "default": 0.5,
+      "title": "Share",
+      "type": "number"
      }
     },
     "required": [
-     "scores"
+     "scores",
+     "share"
     ],
     "title": "GuessOut",
     "type": "object"

@@ -43,6 +43,43 @@ describe('the network', () => {
     sample.logits.forEach((v, i) => expect(out[i]).toBeCloseTo(v, 2))
   })
 
+  test('runs listed layers: strides, adds, averages and weights with one scale or several', () => {
+    const bytes = (...values: number[]) => btoa(String.fromCharCode(...values.map(v => v & 0xff)))
+    const model = unpack({
+      labels: ['a', 'b'],
+      size: 2,
+      ops: [['save'], ['conv', 3, 1, 1, 0], ['add'], ['conv', 1, 1, 1, 0], ['mean'], ['dense']],
+      weights: [
+        // a 3×3 filter that only takes the pixel itself, negated, with no rectifying after
+        { shape: [1, 1, 3, 3], scales: [1], data: bytes(0, 0, 0, 0, -3, 0, 0, 0, 0) },
+        { shape: [1], scale: 1, data: bytes(0) },
+        { shape: [1, 1, 1, 1], scales: [1], data: bytes(1) }, // and a 1×1 one that changes nothing
+        { shape: [1], scale: 1, data: bytes(0) },
+        { shape: [2, 1], scales: [1, 2], data: bytes(1, 1) },
+        { shape: [2], scale: 1, data: bytes(0, 1) },
+      ],
+    })
+    // Each pixel becomes itself less three times itself, and the mean of those is -2.
+    expect([...logits(model, [255, 255, 255, 255])]).toEqual([-2, -3])
+  })
+
+  test('steps a 1×1 convolution that has a stride', () => {
+    const bytes = (...values: number[]) => btoa(String.fromCharCode(...values))
+    const model = unpack({
+      labels: ['a'],
+      size: 2,
+      ops: [['conv', 1, 2, 1, 0], ['mean'], ['dense']],
+      weights: [
+        { shape: [1, 1, 1, 1], scales: [1], data: bytes(1) },
+        { shape: [1], scale: 1, data: bytes(0) },
+        { shape: [1, 1], scales: [1], data: bytes(1) },
+        { shape: [1], scale: 1, data: bytes(0) },
+      ],
+    })
+    // Only the first pixel is read.
+    expect([...logits(model, [255, 0, 0, 0])]).toEqual([1])
+  })
+
   test('ranks only the labels allowed, sharing the chances among them', () => {
     const model = unpack(letters as PackedModel)
     const guesses = rank(model, logits(model, new Uint8Array(SIZE * SIZE), [0, 0, 0, 0]), l => /\d/.test(l))
@@ -56,6 +93,11 @@ describe('render', () => {
     const image = render(renderSample.ink)
     // A grey level of rounding between the two is allowed, no more.
     renderSample.image.forEach((v, i) => expect(Math.abs(image[i]! - v)).toBeLessThanOrEqual(1))
+  })
+
+  test('draws what the guesser was trained on, at its size', () => {
+    const image = render(drawingSample.ink as Ink, drawings.size)
+    drawingSample.image.forEach((v, i) => expect(Math.abs(image[i]! - v)).toBeLessThanOrEqual(1))
   })
 
   test('draws a tap as a dot in the middle', () => {
