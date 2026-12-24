@@ -1,5 +1,5 @@
 # /// script
-# requires-python = ">=3.11"
+# requires-python = ">=3.13"
 # dependencies = ["numpy", "torch", "onnx"]
 # ///
 """Train the drawing guesser: the small network the browser runs, and the larger one this app's server runs.
