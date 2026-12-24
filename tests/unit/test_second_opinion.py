@@ -5,6 +5,7 @@ import hashlib
 import json
 import math
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -20,6 +21,7 @@ LINE = {"strokes": [[[0, 0], [100, 80, 0.5]], [[50, 50]]]}
 @pytest.fixture(autouse=True)
 def fresh(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(second_opinion, "_sessions", {})
+    monkeypatch.setattr(second_opinion, "_rejected", {})
     monkeypatch.setattr(second_opinion, "_fetching", None)
     monkeypatch.setattr(second_opinion, "_failed_at", -second_opinion.RETRY_S)
 
@@ -91,19 +93,53 @@ def test_our_own_picture_is_the_browsers():
     np.testing.assert_allclose(np.round(image * 255).flatten(), sample["image"], atol=1)
 
 
+class Recorded:
+    """Stands where our model's session does, and keeps the pictures it was given."""
+
+    def __init__(self) -> None:
+        self.given: list[np.ndarray] = []
+
+    def get_inputs(self):
+        return [SimpleNamespace(name="image")]
+
+    def run(self, _outputs, feeds):
+        self.given.append(feeds["image"])
+        return [np.zeros((1, len(second_opinion.OWN_LABELS)), np.float32)]
+
+
 def test_our_own_model_answers_when_its_file_is_there(monkeypatch, client):
+    model = Recorded()
     monkeypatch.setattr(second_opinion, "OWN_SHA256", hashlib.sha256(TINY.read_bytes()).hexdigest())
-    # the stand-in reads 28 by 28
-    monkeypatch.setattr(second_opinion, "fitted_picture", lambda strokes: second_opinion.picture(strokes))
+    monkeypatch.setattr(second_opinion, "_load", lambda path: model)
     second_opinion.own_path().parent.mkdir(parents=True, exist_ok=True)
     second_opinion.own_path().write_bytes(TINY.read_bytes())
-    scores = client.post("/api/guess", json=LINE).json()["scores"]
-    assert len(scores) == 345
-    assert client.post("/api/guess", json=LINE).json()["share"] == second_opinion.OWN_SHARE
+    for _ in range(2):
+        answer = client.post("/api/guess", json=LINE).json()
+    assert len(answer["scores"]) == 345
+    assert answer["share"] == second_opinion.OWN_SHARE
     assert second_opinion._fetching is None
+    assert model.given[0].shape == (1, 1, 64, 64)
+    np.testing.assert_array_equal(model.given[0][0, 0], second_opinion.fitted_picture(LINE["strokes"]))
 
 
-def test_a_file_that_is_not_our_model_is_left_alone():
-    second_opinion.own_path().parent.mkdir(parents=True, exist_ok=True)
-    second_opinion.own_path().write_bytes(b"something else")
+def test_our_own_picture_at_the_size_our_model_reads():
+    # One level stroke, so every pixel's distance from it can be written down: 56 pixels long across the middle.
+    image = second_opinion.fitted_picture([[[0, 0], [10, 0]]])
+    y, x = np.mgrid[0:64, 0:64] + 0.5
+    distance = np.hypot(x - np.clip(x, 4, 60), y - 32)
+    np.testing.assert_allclose(image, np.clip(0.9 * 2 + 0.5 - distance, 0, 1), atol=1e-6)
+
+
+def test_a_file_that_is_not_our_model_is_read_once_until_it_changes(monkeypatch: pytest.MonkeyPatch):
+    path = second_opinion.own_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(b"something else")
+    reads: list[Path] = []
+    read = Path.read_bytes
+    monkeypatch.setattr(Path, "read_bytes", lambda p: reads.append(p) or read(p))
     assert second_opinion.own_session() is None
+    assert second_opinion.own_session() is None
+    assert reads == [path]
+    path.write_bytes(b"something else again")
+    assert second_opinion.own_session() is None
+    assert reads == [path, path]

@@ -80,6 +80,29 @@ def run(ops: list[list[Any]], weights: Weights, x: torch.Tensor) -> torch.Tensor
     return h
 
 
+def sample(out: Path, size: int, ops: list[list[Any]], weights: Weights, device: str) -> None:
+    """Write drawings.sample.json: a drawing's ink, the picture training makes of it and the scores for that picture,
+    so the web test can hold both `raster.ts` and `model.ts` to this code."""
+    around = np.linspace(0, 6.0, 25)
+    strokes = [
+        np.stack([40 + 30 * np.cos(around), 50 + 45 * np.sin(around)], axis=1),
+        np.array([[0, 0], [103, 17], [55, 96]]),
+        np.array([[90, 90]]),
+    ]
+    ink = [np.round(s, 2).tolist() for s in strokes]
+    segments = [[*a, *b] for s in ink for a, b in zip(s, s[1:] or s, strict=False)]
+    seg = torch.tensor([segments], dtype=torch.float32, device=device)
+    image = (render(seg, torch.ones(seg.shape[:2], dtype=torch.bool, device=device), size) * 255).round()
+    scores = run(ops, weights, image / 255)[0]
+    content = {
+        "ink": ink,
+        "image": image.int().flatten().tolist(),
+        "extra": [],
+        "logits": [round(float(v), 4) for v in scores],
+    }
+    (out / "drawings.sample.json").write_text(json.dumps(content) + "\n")
+
+
 @torch.no_grad()
 def browser(data: Path, name: str, out: Path, device: str) -> None:
     """Write drawings.json and drawings.sample.json into `out`, and say what rounding to bytes cost."""
@@ -95,11 +118,7 @@ def browser(data: Path, name: str, out: Path, device: str) -> None:
     model = {"labels": labels.names, "size": size, "ops": ops, "weights": packed}
     (out / "drawings.json").write_text(json.dumps(model, separators=(",", ":")) + "\n")
 
-    seg, _, mask = labels.batch(torch.arange(1, device=device))
-    image = (render(seg, mask, size) * 255).round()
-    scores = run(ops, rounded, image / 255)[0]
-    sample = {"image": image.int().flatten().tolist(), "extra": [], "logits": [round(float(v), 4) for v in scores]}
-    (out / "drawings.sample.json").write_text(json.dumps(sample) + "\n")
+    sample(out, size, ops, rounded, device)
 
     for split in ("kids_test", "qd_test"):
         if (data / "packed" / f"{split}.npz").is_file():

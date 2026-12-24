@@ -69,6 +69,7 @@ class GuessOut(ApiModel):
 log = logging.getLogger(__name__)
 _lock = threading.Lock()
 _sessions: dict[Path, Any] = {}
+_rejected: dict[Path, tuple[int, int]] = {}  # files that are not our model: when last changed, and how long
 _fetching: threading.Thread | None = None
 _failed_at = -RETRY_S
 
@@ -175,9 +176,21 @@ def own_session() -> Any:
     """Our own model, when its file is here and is the one this code was made for."""
     path = own_path()
     with _lock:
+        if path in _sessions:
+            return _sessions[path]
+    if not path.is_file():
+        return None
+    stat = path.stat()
+    version = (stat.st_mtime_ns, stat.st_size)
+    if _rejected.get(path) == version:
+        return None
+    # Read and hashed outside the lock, and once for each file: a wrong one must not slow every guess after it.
+    if hashlib.sha256(path.read_bytes()).hexdigest() != OWN_SHA256:
+        log.warning("%s is not the model this version was made for", path)
+        _rejected[path] = version
+        return None
+    with _lock:
         if path not in _sessions:
-            if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != OWN_SHA256:
-                return None
             _sessions[path] = _load(path)
         return _sessions[path]
 

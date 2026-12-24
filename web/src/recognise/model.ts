@@ -156,7 +156,7 @@ function run(model: Model, ops: Op[], image: ArrayLike<number>): Float32Array {
       const w = model.weights[next]!.values
       const b = model.weights[next + 1]!.values
       h =
-        kernel === 1 && groups === 1
+        kernel === 1 && groups === 1 && stride === 1
           ? mix(h, side * side, w, b, relu === 1)
           : convolve(h, side, w, b, { kernel, stride, groups, relu: relu === 1 })
       side = Math.ceil(side / stride!)
