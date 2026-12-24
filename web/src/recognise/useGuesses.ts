@@ -5,7 +5,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLoad } from 'strata-react'
 import { api, keys } from '../api'
-import { combine } from './combine'
+import { combine, type Second } from './combine'
 import { type Guesser, loadGuesser } from './guesser'
 import type { Guess } from './model'
 import { type Ink, render } from './raster'
@@ -20,13 +20,13 @@ export function useGuesser() {
 export function useGuesses(guesser: Guesser, ink: Ink): Guess[] | null {
   const queryClient = useQueryClient()
   const [own, setOwn] = useState<{ ink: Ink; scores: Float32Array } | null>(null)
-  const [second, setSecond] = useState<{ ink: Ink; scores: Record<string, number> } | null>(null)
+  const [second, setSecond] = useState<(Second & { ink: Ink }) | null>(null)
 
   useEffect(() => {
     if (!ink.length) return
     let stale = false
     // A failed score leaves the last guess up; the next line starts a new worker.
-    void guesser.score(render(ink)).then(
+    void guesser.score(render(ink, guesser.size)).then(
       scores => !stale && setOwn({ ink, scores }),
       () => undefined,
     )
@@ -38,7 +38,7 @@ export function useGuesses(guesser: Guesser, ink: Ink): Guess[] | null {
         .fetchQuery({ queryKey: keys.settings, queryFn: () => api.get('/api/settings') })
         .then(settings => (settings.second_opinion === 'on' ? api.post('/api/guess', { json: { strokes } }) : null))
         .then(
-          answer => !stale && answer?.scores && setSecond({ ink, scores: answer.scores }),
+          answer => !stale && answer?.scores && setSecond({ ink, scores: answer.scores, share: answer.share }),
           () => undefined,
         )
     }, REST_MS)
@@ -50,7 +50,7 @@ export function useGuesses(guesser: Guesser, ink: Ink): Guess[] | null {
 
   // The last guess stays up while the next line's is worked out, so the words do not flash.
   return useMemo(
-    () => (ink.length && own ? combine(guesser.labels, own.scores, second?.ink === own.ink ? second.scores : null) : null),
+    () => (ink.length && own ? combine(guesser.labels, own.scores, second?.ink === own.ink ? second : null) : null),
     [guesser, ink, own, second],
   )
 }

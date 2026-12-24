@@ -2,6 +2,7 @@
 (ONNX, 1x28x28 in, 345 scores out) says "house", or "sun" for a picture that is mostly ink."""
 
 import hashlib
+import json
 import math
 from pathlib import Path
 
@@ -12,6 +13,7 @@ from strata_python.http_server import ScriptedServer
 from app import second_opinion
 
 TINY = Path(__file__).parents[1] / "data" / "tiny_guesser.onnx"
+RENDER = Path(__file__).parents[2] / "web/src/recognise/models/render.sample.json"
 LINE = {"strokes": [[[0, 0], [100, 80, 0.5]], [[50, 50]]]}
 
 
@@ -43,7 +45,7 @@ def test_the_picture_is_white_on_black_and_fills_the_square():
 
 def test_nothing_until_the_model_is_fetched_then_its_scores(monkeypatch, http_server: ScriptedServer, client):
     serve(monkeypatch, http_server, TINY.read_bytes())
-    assert client.post("/api/guess", json=LINE).json() == {"scores": None}
+    assert client.post("/api/guess", json=LINE).json()["scores"] is None
     fetched()
     scores = client.post("/api/guess", json=LINE).json()["scores"]
     assert len(scores) == 345
@@ -53,11 +55,11 @@ def test_nothing_until_the_model_is_fetched_then_its_scores(monkeypatch, http_se
 
 def test_a_wrong_file_is_refused_and_not_asked_for_again_at_once(monkeypatch, http_server: ScriptedServer, client):
     serve(monkeypatch, http_server, b"not the model")
-    assert client.post("/api/guess", json=LINE).json() == {"scores": None}
+    assert client.post("/api/guess", json=LINE).json()["scores"] is None
     fetched()
     first = second_opinion._fetching
     assert not second_opinion.model_path().exists()
-    assert client.post("/api/guess", json=LINE).json() == {"scores": None}
+    assert client.post("/api/guess", json=LINE).json()["scores"] is None
     assert second_opinion._fetching is first
 
 
@@ -69,7 +71,7 @@ def test_a_failed_download_says_so(monkeypatch, http_server: ScriptedServer, tmp
 
 def test_off_asks_for_nothing(monkeypatch: pytest.MonkeyPatch, client):
     monkeypatch.setenv("PEN_SECOND_OPINION", "off")
-    assert client.post("/api/guess", json=LINE).json() == {"scores": None}
+    assert client.post("/api/guess", json=LINE).json()["scores"] is None
     assert second_opinion._fetching is None
 
 
@@ -81,3 +83,27 @@ def test_refuses_what_is_not_a_drawing(client, strokes):
 def test_refuses_more_points_than_a_drawing_has_across_its_strokes(client):
     stroke = [[0.0, 0.0]] * (second_opinion.MAX_POINTS // 2 + 1)
     assert client.post("/api/guess", json={"strokes": [stroke, stroke]}).status_code == 422
+
+
+def test_our_own_picture_is_the_browsers():
+    sample = json.loads(RENDER.read_text(encoding="utf8"))
+    image = second_opinion.fitted_picture(sample["ink"], side=32)
+    np.testing.assert_allclose(np.round(image * 255).flatten(), sample["image"], atol=1)
+
+
+def test_our_own_model_answers_when_its_file_is_there(monkeypatch, client):
+    monkeypatch.setattr(second_opinion, "OWN_SHA256", hashlib.sha256(TINY.read_bytes()).hexdigest())
+    # the stand-in reads 28 by 28
+    monkeypatch.setattr(second_opinion, "fitted_picture", lambda strokes: second_opinion.picture(strokes))
+    second_opinion.own_path().parent.mkdir(parents=True, exist_ok=True)
+    second_opinion.own_path().write_bytes(TINY.read_bytes())
+    scores = client.post("/api/guess", json=LINE).json()["scores"]
+    assert len(scores) == 345
+    assert client.post("/api/guess", json=LINE).json()["share"] == second_opinion.OWN_SHARE
+    assert second_opinion._fetching is None
+
+
+def test_a_file_that_is_not_our_model_is_left_alone():
+    second_opinion.own_path().parent.mkdir(parents=True, exist_ok=True)
+    second_opinion.own_path().write_bytes(b"something else")
+    assert second_opinion.own_session() is None
