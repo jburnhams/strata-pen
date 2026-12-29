@@ -62,6 +62,8 @@ export function Sheet({ sheet }: { sheet: Worksheet }) {
       <div className="mx-auto w-full" style={{ maxWidth: 'calc(70dvh * 10 / 7)' }}>
         <PenCanvas
           key={attempt}
+          // The whole sheet in view at every width, not strata-react's sideways paging for 64px cards.
+          minWidth={0}
           stimulus={sheet.stimulus as unknown as PenCanvasStimulus}
           background={<Scene art={sheet.art} />}
           recorder={recorder}
